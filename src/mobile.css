@@ -1,0 +1,246 @@
+:root {
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-modal {
+  transform-origin: center;
+  transform: scale(var(--modal-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-open-dur) var(--modal-ease),
+    opacity   var(--modal-open-dur) var(--modal-ease);
+  will-change: transform, opacity;
+}
+.t-modal.is-open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.t-modal.is-closing {
+  transform: scale(var(--modal-scale-close));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-close-dur) var(--modal-ease),
+    opacity   var(--modal-close-dur) var(--modal-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-modal { transition: none !important; }
+}
+
+:root {
+  --stagger-dur: 500ms;
+  --stagger-distance: 12px;
+  --stagger-stagger: 40ms;
+  --stagger-blur: 3px;
+  --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Lines start translated down + blurred + invisible; .is-shown
+   on the parent flips them to their resting state. The second
+   line's transition-delay holds it back by --stagger-stagger
+   so the eye lands on the headline first. */
+.t-stagger-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--stagger-distance));
+  filter: blur(var(--stagger-blur));
+  transition:
+    opacity   var(--stagger-dur) var(--stagger-ease),
+    transform var(--stagger-dur) var(--stagger-ease),
+    filter    var(--stagger-dur) var(--stagger-ease);
+  will-change: transform, opacity, filter;
+}
+.t-stagger-line--2 { transition-delay: var(--stagger-stagger); }
+
+.t-stagger.is-shown .t-stagger-line {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+/* Exit decouples from the stagger: same fade for every line,
+   no Y return, no blur — so the disappearance reads as a
+   single quiet fade instead of a reverse reveal. */
+.t-stagger.is-hiding .t-stagger-line {
+  opacity: 0;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 200ms ease,
+    transform 0s linear,
+    filter 0s linear;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-stagger-line { transition: none !important; }
+}
+
+/* Title over the live harbour */
+#title{--left:max(7.2cqw,var(--safe-left));--size:min(39cqw,71cqh,690px)}
+#wash{background:linear-gradient(90deg,#0538636b,transparent 62%),linear-gradient(0deg,#053a54a6,transparent 35%)}
+.logo{position:absolute;top:20%;left:var(--left);width:var(--size);text-align:center;color:#fffdf0;filter:drop-shadow(0 4px 5px #06345966)}
+.logo h1{margin:0;transform:rotate(-3deg);filter:drop-shadow(0 3px #0b547b99)}
+.logo svg{width:100%;display:block}
+.logo p{font:600 clamp(15px,1.4cqw,25px)/1.45 var(--writing);letter-spacing:.21em;margin:1em 0 0;text-shadow:0 1px 3px #0d517a}
+.titleTools{position:absolute;display:flex;gap:10px;top:max(var(--pad),var(--safe-top));right:max(var(--pad),var(--safe-right))}
+.titleTools .round{background:#0839586b;border-color:#fffad9b5;box-shadow:inset 0 0 0 3px #ffffff0a,0 2px 5px #00344a38}
+.startArea{display:grid;grid-template-columns:1.58fr 1fr;gap:14px;position:absolute;bottom:16%;left:var(--left);width:clamp(348px,var(--size),566px)}
+.startArea button{min-height:clamp(56px,5cqw,78px);font-size:clamp(17px,1.47cqw,24px);letter-spacing:.1em;gap:.65em;border-radius:100px;border:2px solid #fff4c0;box-shadow:0 4px 0 #a95d26,0 9px 18px #02304772,inset 0 2px #fff3bf}
+#start{background:linear-gradient(#ffe799,#ffc14d);padding:0 1.14em;justify-content:space-between}
+#start span:last-child{font-size:.73em}
+#startYard{background:linear-gradient(#15757a,#084959);color:var(--cream);border-color:#ffefbe;box-shadow:0 4px 0 #062f3c,0 9px 18px #02304772,inset 0 2px #ffffff35}
+#startYard svg{color:var(--gold)}
+#lastTrip{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:.5em;font-size:clamp(13px,1.1cqw,18px);font-weight:600;text-shadow:0 1px 3px #073749,0 0 9px #083247;letter-spacing:.04em}
+#lastTrip [data-i]{color:var(--gold)}
+@container play ((max-height:560px)){
+ .logo{top:13%}
+ .logo p{margin-top:.4em;font-size:14px}
+ .startArea{bottom:13%;width:clamp(300px,42cqw,380px);gap:10px}
+ .startArea button{min-height:46px;font-size:16px}
+ .titleTools{gap:7px}
+}
+@container play ((max-width:680px) and (min-height:561px)){
+ #wash{background:linear-gradient(0deg,#07364bec,transparent 27%,transparent 59%,#03356a4f)}
+ .logo{width:min(82cqw,51cqh);top:max(13.5%,calc(var(--safe-top) + 54px));left:50%;transform:translateX(-50%)}
+ .logo p{margin-top:.6em;font-size:clamp(14px,3.9cqw,18px);letter-spacing:.15em}
+ .titleTools{gap:7px;top:max(12px,var(--safe-top))}
+ .startArea{left:50%;transform:translateX(-50%);width:min(90%,434px);gap:11px;bottom:max(6.5%,calc(var(--safe-bottom) + 16px))}
+ .startArea button{font-size:clamp(15px,4.4cqw,20px);min-height:clamp(51px,6.9cqh,62px);gap:.33em}
+ #start{padding:0 .92em}
+}
+@container play ((max-width:420px) and (max-height:560px)){
+ .logo{top:20%;width:66cqw}
+ .startArea{width:90%;left:5%}
+}
+#overlay.is-closing{pointer-events:none}
+#overlay[hidden]{display:none!important}
+#actionIcon{display:none}
+.touch #actionIcon{display:inline-flex;font-size:14px}
+.touch #interact{gap:6px;border-color:#fff2ac;box-shadow:var(--bevel),0 3px 7px #092b4259}
+.touch #interact.easy{color:var(--cream);background:var(--glass);border:var(--rim);box-shadow:var(--shadow)}
+.touch #touchPad .round{background:radial-gradient(circle at 50% 0%,#247384cb,#083b50de 75%);box-shadow:inset 0 0 0 3px #0c435385, inset 0 0 0 4px #fff0c645,0 3px 7px #06232e44;border-color:#fff1caca;color:#fffbee}
+.touch #touchPad .round.held{background:var(--action);color:var(--deep)}
+#stick{border-color:#fff9d499;background:radial-gradient(circle,#0a31475e 0 54%,#0b405270 55%);box-shadow:inset 0 0 0 4px #09314640,inset 0 0 0 5px #fffae83d}
+#stick i{position:absolute;inset:9%;background:#fffee4d6;clip-path:polygon(43% 8%,50% 0,57% 8%,50% 6%,50% 50%,94% 50%,92% 43%,100% 50%,92% 57%,94% 50%,50% 50%,50% 94%,57% 92%,50% 100%,43% 92%,50% 94%,50% 50%,6% 50%,8% 57%,0 50%,8% 43%,6% 50%,50% 50%,50% 6%)}
+#stick span{border:2px solid #ffffefb0;background:linear-gradient(#fffdeeeb,#fff3c9bc);box-shadow:0 3px 0 #6b5a3e69,0 4px 9px #04293e44}
+#stick:active span{background:var(--action)}
+#app{touch-action:none;-webkit-touch-callout:none}
+#body{touch-action:pan-y}
+#body button{touch-action:pan-y}
+#hud #status{bottom:max(var(--pad),var(--safe-bottom))}
+.touch #hud #status{bottom:max(9px,var(--safe-bottom))}
+.touch #hud #status:has(#fuel[hidden]){min-width:90px}
+.touch #hud #velocity{min-width:auto}
+.touch #hud #modeIcon{display:inline-flex;font-size:14px}
+.touch #hud #status{gap:7px}
+@container play ((max-width:680px) and (min-height:561px)){
+ .touch #stick{left:max(17px,var(--safe-left))}
+ .touch #touchPad #touchRun{right:88px}
+ .touch #hud #status{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ button{transition:scale 110ms ease-out}
+ button:enabled:active,.held{scale:.95}
+}
+/* The prologue is drawn over the live 3D harbour. */
+#opening{position:absolute;inset:0;background:linear-gradient(#091e33c4 0 4.2%,transparent 4.3% 49%,#022236b5 72%,#021826f7 96%);display:flex;justify-content:center;align-items:flex-end}
+#skipStory{position:absolute;top:max(5.8%,var(--safe-top));right:max(var(--pad),var(--safe-right));padding:0 18px;font-size:14px;border-radius:30px;z-index:1}
+#letterFront{position:absolute;top:35%;left:50%;width:min(75cqw,55cqh,480px);transform:translate(-50%,-50%) rotate(-6deg);box-shadow:0 2px #deaf74,0 4px #fff6d0,0 8px 25px #00243a66}
+#letterFront svg{display:block;width:100%}
+#letterFront b{position:absolute;left:32%;top:35%;font:700 min(9cqw,6cqh,50px) var(--writing);color:#244a55;transform:rotate(-3deg)}
+#caption{position:absolute;left:50%;transform:translateX(-50%);bottom:max(5.5%,var(--safe-bottom));text-align:center;width:min(91cqw,730px);color:var(--cream);text-shadow:0 2px 6px #041e29}
+#caption .storyVoice{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(15px,2.2cqh,20px);letter-spacing:.14em;color:#ffe197;font-weight:700}
+#caption .storyVoice:before,#caption .storyVoice:after{content:"";height:1px;width:42px;background:linear-gradient(90deg,transparent,#ffdb87)}
+#caption .storyVoice:after{transform:rotate(180deg)}
+#author .portrait{display:block;width:44px;height:44px}
+#storyText{line-height:1.65;font-size:clamp(18px,3.15cqh,28px);font-family:var(--writing);letter-spacing:.06em;text-wrap:balance;margin:12px auto 20px}
+#beatMarks{display:flex;justify-content:center;gap:10px}
+#beatMarks i{width:6px;height:6px;transform:rotate(45deg);border:1px solid #ffeab486}
+#beatMarks .now{background:var(--gold)}
+#nextBeat{margin-top:7px;color:#ffe098;font-size:15px;letter-spacing:.12em;min-width:166px}
+#nextBeat svg{width:15px}
+#nextBeat:focus:not(:focus-visible){outline:0}
+#arrival{pointer-events:none;top:27%;background:radial-gradient(ellipse,#05233273,transparent 72%);padding:12px 15px}
+#arrival p{font:600 clamp(16px,2cqh,21px)/1.7 var(--writing);text-wrap:balance;letter-spacing:.05em}
+#arrival small{display:inline-flex;align-items:center;gap:12px}
+#arrival small:before,#arrival small:after{content:"";width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
+#body .letter p{white-space:pre-line}
+.letterHead,.trace,.trace span{display:flex;align-items:center;gap:9px}
+.letterHead,.trace{justify-content:space-between}
+.letterHead{padding:10px 14px;border-radius:var(--radius);background:var(--foam)}
+.letterHead small{color:var(--ocean);font-weight:600}
+.trace{border-bottom:1px dashed var(--fade);padding-bottom:8px}
+.trace span{white-space:nowrap;font-size:14px;font-weight:700;min-width:108px;color:var(--muted)}
+.trace.found span{color:#a2472b}
+#body .trace p{color:var(--ink);font:17px/1.6 var(--writing);flex:1}
+#body .trace .flat{font-size:13px}
+@container play ((max-width:600px)){
+ #caption{bottom:max(3%,var(--safe-bottom))}
+ #storyText{font-size:clamp(17px,5cqw,22px);margin:10px auto 17px}
+ .trace.found{display:grid;gap:3px}
+ .letterHead{padding:8px}
+ .letterHead small{font-size:12px}
+ #body .letterHead h3{font-size:17px}
+ #arrival{top:31%;padding:6px 8px}
+ #arrival p{font-size:15px}
+}
+@container play ((max-height:520px)){
+ #caption{bottom:max(2%,var(--safe-bottom))}
+ #letterFront{top:30%;width:min(48cqw,61cqh)}
+ #storyText{margin:4px auto 8px;font-size:16px}
+ #author .portrait{width:32px;height:32px}
+ #nextBeat{margin-top:0;font-size:14px}
+ #arrival{padding:3px 5px;top:27%;max-width:51cqw}
+ #arrival h2{font-size:24px}
+ #arrival p{font-size:14px;line-height:1.4}
+}
+@container play ((max-width:400px)){
+ #body .bookTabs button{font-size:12px;gap:2px;min-width:0}
+ #body .bookTabs [aria-pressed=true]::before{display:none}
+}
+@container play ((max-width:355px)){
+ #body .bookTabs button{font-size:11px;padding-inline:1px}
+}
+/* The game fits the actual phone viewport even when the browser cannot rotate it. */
+#screen{
+ container:play / size;
+ position:absolute;inset:0;width:100%;height:100%;
+ --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+ --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+}
+#screen.turned{
+ width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg);
+ --safe-left:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-bottom,0px);
+ --safe-top:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-left,0px);
+}
+#rotatePhone{font-weight:700;font-size:12px}
+#overlay{padding:max(12px,var(--safe-top)) max(12px,var(--safe-right)) max(12px,var(--safe-bottom)) max(12px,var(--safe-left))}
+@container play (max-height:560px){
+ #touchPad{left:var(--safe-left);right:var(--safe-right)}
+ .touch #interact{right:calc(25px + var(--safe-right))}
+ .touch.inYard #interact{right:calc(10px + var(--safe-right))}
+ #stick{left:28px}
+ .logo,.startArea{left:max(var(--left),calc(12px + var(--safe-left)))}
+ #caption{width:min(88cqw,720px)}
+ #storyText{max-width:86cqw}
+ #homeUI{padding-bottom:max(9px,var(--safe-bottom))}
+}
+@container play (max-width:740px) and (max-height:480px){
+ .inYard.touch #touchPad #touchR{right:167px}
+ #touchPad #touchR{right:188px}
+ #touchPad #touchRun{right:90px}
+ #touchPad #touchFish,#touchPad #touchJump{right:19px}
+ #stick{left:18px}
+ #touchPad #touchRide{right:246px;bottom:108px;width:48px;height:48px}
+ .touch.inYard #touchPad #touchRide{right:225px;bottom:104px}
+ .touch #interact{max-width:148px}
+ .titleTools{gap:4px}
+}
+#screen.turned #body,#screen.turned #body button{touch-action:none}

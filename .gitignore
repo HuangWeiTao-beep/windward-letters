@@ -1,0 +1,17 @@
+node_modules/
+game.html
+checks/*.jpg
+checks/*.png
+checks/*.webm
+checks/*.json
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.jks
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

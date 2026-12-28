@@ -1,0 +1,17 @@
+{
+  "name": "windward-letters",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.25.11",
+    "playwright-core": "^1.56.1",
+    "three": "^0.180.0"
+  },
+  "description": "风屿来信 · 3D 海岛冒险与小院生活",
+  "scripts": {
+    "build": "node build.mjs release",
+    "dev": "node build.mjs",
+    "test": "node checks/cover-save.mjs && node checks/solid.mjs && node checks/walkgrid.mjs",
+    "test:mobile": "npm run build && node checks/story-mobile.mjs dist/index.html"
+  }
+}

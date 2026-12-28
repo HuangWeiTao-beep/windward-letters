@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#105883">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="风屿来信">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>风屿来信 · 群岛航行记</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23156676'/%3E%3Cpath d='M31 6L9 42H31Z' fill='%23ff8d32'/%3E%3Cpath d='M35 15L55 42H35ZM7 46H57L48 55H16Z' fill='%23fffae8'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="screen"><main id="app" aria-label="风屿来信，开放世界航海游戏">
+<canvas id="world" tabindex="0" aria-label="群岛实景。WASD 移动，拖动视角，E 互动，M 海图，Esc 暂停。"></canvas>
+<div id="boot"><div><span data-i="boat"></span><h2>风屿来信</h2><p id="bootText">正在升帆…</p></div></div>
+<section id="title" hidden>
+  <div id="wash"></div>
+  <div class="logo t-stagger">
+    <div class="t-stagger-line">
+      <h1 aria-label="风屿来信">
+        <svg viewBox="0 0 488 153" fill="currentColor" aria-hidden="true">
+          <g transform="translate(12 27) skewX(-9) rotate(-3 213 50)">
+            <path d="M17 12Q21 10 32 14L78 8Q88 3 99 15Q95 22 95 50Q95 78 108 86L114 64Q115 64 116 84Q121 109 110 108Q94 107 86 83Q79 65 81 20L34 26Q36 90 2 108Q18 84 19 39Q20 23 17 12Z"/>
+            <path d="M65 28Q74 29 77 38Q55 78 23 89Q49 65 65 28ZM36 39Q84 59 79 78Q76 87 68 78Q57 60 36 39Z"/>
+            <path transform="translate(118 3)" d="M21 6Q30 3 36 12L32 66L39 64L40 36Q50 37 51 45L47 80L38 77L38 73Q20 77 8 86L2 77L4 39Q11 38 15 45L14 69L21 68ZM58 9Q69 10 71 18L69 22L95 16L102 25Q96 29 66 32L64 45L93 42Q99 39 106 48Q101 89 92 100Q83 112 76 103L63 88L80 92Q87 85 91 53L59 57L51 50ZM49 67L79 61L84 71L50 76Z"/>
+            <path transform="translate(235 -1)" d="M43 3Q50-1 60 7L58 21L86 15L94 23Q89 27 57 31L56 54L95 48L105 57L60 62Q86 85 115 90Q105 101 91 100Q79 99 56 69L56 102Q55 118 43 108L32 96L43 98L44 72Q26 93-2 101Q21 82 35 64L6 67L1 58L44 55L45 33L15 37L8 28L44 23ZM17 40Q36 39 36 51L28 54ZM72 31Q83 31 86 38L62 52Z"/>
+            <path transform="translate(356 3)" fill-rule="evenodd" d="M29 4Q42 5 43 13L28 37L32 44L30 101Q23 112 17 99L19 50L-1 65Q21 33 29 4ZM57 4Q75 6 76 16Q74 22 66 21L54 9ZM36 26L98 18L107 27L41 35ZM46 40L88 34L95 42L50 49ZM46 54L88 48L95 56L50 63ZM43 68L53 69L88 64Q94 60 102 69L97 98L86 101L85 96L57 99L53 106Q43 105 45 92ZM57 78L58 90L85 86L87 74Z"/>
+          </g>
+          <path d="M35 137Q171 107 275 133Q344 150 450 111Q361 157 269 140Q155 119 35 137Z" fill="#ffdb80"/>
+          <path fill="#ffe7a4" d="M135 9l3 9 8 3-8 3-3 9-3-9-8-3 8-3ZM349 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+          <path d="M189 24C237 14 298 1 368 17" stroke="#ffe6a3" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7" fill="none"/>
+          <g transform="translate(366 6) rotate(-12)"><path d="M0 9 39 1 14 14Z M14 14l2 10L39 1Z" fill="#ffd16e"/><path d="M18 14 30 22 39 1Z"/></g>
+        </svg>
+      </h1>
+    </div>
+    <p class="t-stagger-line t-stagger-line--2">把一封信，送给天上的鲸。</p>
+  </div>
+  <div class="startArea">
+    <div id="lastTrip" hidden><span data-i="pin"></span><span></span></div>
+    <button id="start" class="primary"><span data-i="boat"></span><b>开始航行</b><span data-i="next"></span></button>
+    <button id="startYard" aria-label="去小院"></button>
+  </div>
+  <div class="titleTools">
+    <button class="round" id="rotatePhone" hidden>竖屏</button>
+    <button class="round" id="instructions" title="航行指南" aria-label="航行指南"><span data-i="compass"></span></button>
+    <button class="round" id="titleAudio" title="开关声音" aria-label="开关声音"><span data-i="sound"></span></button>
+    <button class="round" id="titleFull" title="切换全屏" aria-label="切换全屏" hidden><span data-i="full"></span></button>
+  </div>
+</section>
+<section id="opening" aria-label="序章 · 寄往天上的信" hidden>
+  <button id="skipStory" class="glass">跳过</button>
+  <div id="letterFront" aria-label="一封寄往天上的信">
+    <svg viewBox="0 0 350 203" aria-hidden="true">
+      <path fill="#fff1cf" d="M0 0H350V203H0Z"/>
+      <path d="M5 5H345V198H5Z" fill="none" stroke="#d75841" stroke-width="6" stroke-dasharray="14 22"/>
+      <path d="M5 5H345V198H5Z" fill="none" stroke="#25818a" stroke-width="6" stroke-dasharray="14 22" stroke-dashoffset="18"/>
+      <path d="M27 129H265M27 160H265" stroke="#c69c6d" stroke-width="1.2"/>
+      <g fill="none" stroke="#c8965a" opacity=".34"><circle cx="86" cy="93" r="29"/><circle cx="83" cy="94" r="26"/><circle cx="241" cy="135" r="15"/></g>
+      <g transform="translate(267 20) rotate(6)">
+        <rect width="59" height="65" fill="#22647a" stroke="#fff" stroke-dasharray="4 2" stroke-width="5"/>
+        <circle cx="19" cy="18" r="9" fill="#ffdc83"/>
+        <path fill="#a7dbce" d="M7 44Q8 22 30 31Q47 39 47 23L40 15L50 18L55 13L52 28Q51 53 19 51Z"/>
+        <circle cx="15" cy="39" r="2" fill="#113c4b"/>
+        <path d="M10 46Q22 54 37 44" fill="none" stroke="#fff6d8" stroke-width="3"/>
+      </g>
+      <g fill="none" stroke="#8d4b30" opacity=".7" stroke-width="2"><circle cx="256" cy="62" r="29"/><circle cx="256" cy="62" r="24"/><path d="M190 54q12-7 23 0t23 0t23 0t23 0m-92 8q12-7 23 0t23 0t23 0t23 0m-92 8q12-7 23 0t23 0t23 0t23 0"/></g>
+      <g transform="translate(287 127) rotate(-14)"><path d="M18 0v37q0 12 8 7" stroke="#6e4230" stroke-width="3" fill="none"/><path fill="#de4931" d="M-5 21Q17-16 42 21Q34 16 27 21Q18 15 10 21Q4 16-5 21Z"/></g>
+    </svg>
+    <b>天 上</b>
+  </div>
+  <div id="caption" class="t-stagger">
+    <div class="storyVoice t-stagger-line"><span id="author"></span><span id="byline"></span></div>
+    <p id="storyText" aria-live="polite" class="t-stagger-line t-stagger-line--2"></p>
+    <div id="beatMarks"></div>
+    <button id="nextBeat"><b></b><span></span></button>
+  </div>
+</section>
+<div id="hud" hidden>
+  <div id="voyage" class="glass">
+  <div id="quest">
+    <button id="questOpen" title="查看航海手记 (J)" aria-label="查看航海手记">
+      <span class="medal" data-i="lighthouse"></span>
+      <span class="questText"><strong id="objective">点亮五座灯塔</strong><small id="questNext">晴帆港</small></span>
+      <span id="progress">0 / 5</span>
+    </button>
+  </div>
+  <div id="lifeBar"><button id="lifeOpen" aria-label="海岛生活与行囊" title="海岛生活与行囊 (B)"></button><button id="lifeGo" title="回到小院 (G)"></button></div>
+  <div id="lifeHint" hidden></div>
+  </div>
+  <div id="seedsWrap"><div id="seedBar" hidden></div><div id="cropHint"></div></div>
+  <div id="northBar"><div id="heading"></div><i></i></div>
+  <div class="topTools">
+    <div class="vert">
+      <button class="round pause" id="pause" title="暂停与设置 (Esc)" aria-label="暂停与设置"><span data-i="pause"></span></button>
+      <button class="round journal" id="journal" title="航海手记 (J)" aria-label="航海手记"><span data-i="book"></span></button>
+      <button class="round viewToggle" id="pov" title="切换第一人称 (V)" aria-label="第一人称" aria-pressed="false"><span data-i="eye"></span></button>
+      <button class="round photo" id="photo" title="拍照 (P)" aria-label="拍照"><span data-i="camera"></span></button>
+    </div>
+    <button id="mini" class="glass" title="打开海图 (M)" aria-label="打开海图">
+      <canvas id="radar" width="340" height="340"></canvas><b>N</b><span><kbd>M</kbd> 海图</span>
+    </button>
+  </div>
+  <i id="sight" aria-hidden="true" hidden></i>
+  <div id="track" hidden><i></i><b></b></div>
+  <div id="note" role="status" hidden></div>
+  <div id="arrival" hidden><small></small><h2></h2><p></p></div>
+  <div id="raceBar" class="glass" hidden></div>
+  <div id="status" class="glass">
+    <span id="modeIcon" data-i="boat"></span>
+    <div><strong id="mode">航行</strong><b id="velocity"></b><div id="fuel"><i></i></div></div>
+    <span id="clock"><span data-i="sun"></span><span></span></span>
+  </div>
+  <div id="tips"></div>
+  <button id="interact" class="primary" hidden><span id="actionIcon" aria-hidden="true"></span><kbd>E</kbd><strong></strong></button>
+  <div id="touchPad" hidden>
+    <div id="stick"><i aria-hidden="true"></i><span></span></div>
+    <button id="touchR" class="round" aria-label="回船或调头"><span data-i="back"></span></button>
+    <button id="touchRun" class="round" aria-label="冲刺或下降"><span data-i="fast"></span></button>
+    <button id="touchJump" class="round" aria-label="跳跃或上升"><span data-i="up"></span></button>
+    <button id="touchFish" class="round" aria-label="钓鱼"><span data-i="fish"></span></button>
+    <button id="touchRide" class="round" aria-label="召唤云鲸" hidden><span data-i="whale"></span></button>
+  </div>
+  <div id="fishing" class="glass" hidden>
+    <div><strong>海钓</strong><span id="fishLeft"></span><button id="fishClose" aria-label="收竿" class="ico" title="收竿 (Q)"><span data-i="close"></span></button></div>
+    <div id="fishingLine"><i></i><b data-i="fish"></b></div>
+    <div id="fishingScore"><span></span></div>
+    <button class="primary" id="reel">按住收线，松开回落</button>
+    <p>按住空格或上方按钮，让鱼留在金色区域内。</p>
+  </div>
+</div>
+<section id="homeUI" role="dialog" aria-modal="true" aria-labelledby="homeTitle" hidden>
+  <div id="homeShade"></div>
+  <header><small id="homeDay"></small><h2 id="homeTitle"></h2></header>
+  <button id="homeLamp" class="glass">关灯</button>
+  <div class="homeActions">
+    <div id="homeReport" aria-live="polite"></div>
+    <div><button id="homeLeave" class="glass"><span data-i="back"></span>走出小屋</button>
+    <button id="lf-sleep" class="primary"><span data-i="moon"></span>上床睡到明早</button>
+    <button id="homeField" class="primary"><span data-i="sprout"></span>去菜地看看</button>
+    <button id="homeSkip" class="glass">跳过</button></div>
+  </div>
+</section>
+<section id="cameraTools" hidden>
+  <div class="glass">
+    <b>相机</b>
+    <label>时刻<input type="range" id="sunTime" min="0" max="23.98" step=".05"></label>
+    <label>焦距<input type="range" id="lens" min="15" max="82" step="1"></label>
+    <button class="primary" id="snap"><span data-i="camera"></span> 保存照片</button>
+    <button class="round" id="photoClose" aria-label="退出拍照"><span data-i="close"></span></button>
+  </div>
+</section>
+<div id="overlay" class="t-modal" hidden>
+  <section role="dialog" id="panel" aria-modal="true" aria-labelledby="panelTitle">
+    <header>
+      <span id="panelIcon" aria-hidden="true"></span><h2 id="panelTitle"></h2><output id="lifeReply" hidden></output>
+      <svg class="coast" preserveAspectRatio="xMidYMax meet" viewBox="0 0 210 64" fill="none" aria-hidden="true">
+        <circle cx="133" cy="40" r="25" fill="#ffda84" opacity=".76"/>
+        <path d="M0 56Q33 47 67 53T121 47Q144 37 166 43T210 46V64H0Z" fill="#80c8ba" opacity=".55"/>
+        <path d="M75 64L98 55 115 52 135 44 152 41 166 46 175 49 192 58 210 60V64Z" fill="#08485a"/>
+        <path d="M139 45l4-24h10l4 24Z M141 17l7-6 7 6Z" fill="#fff1c7"/>
+        <path d="M142 29l12-4 1 6-14 4Z" fill="#ce6743"/>
+        <path d="M142 17h12v6h-12Z" fill="#073e4c"/><path stroke="#ffdc74" stroke-width="3" d="M145 20h6"/>
+        <path fill="#ffeac1" d="M53 49l17-22v22Zm20-15v15h12ZM48 51h41l-6 5H54Z"/>
+        <path d="M33 23q5-2 9 2 1-5 7-6m38 5q6-1 9 3 2-6 8-6M68 12q4-1 7 2 1-4 6-4" stroke="#fff0c1" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M10 59h31m6 1h22m10-1h25m21-3h19m32 5h26" stroke="#fff1cc" opacity=".65"/>
+      </svg>
+      <button id="close" class="ico" aria-label="关闭"><span data-i="close"></span></button></header>
+    <div id="body"></div>
+  </section>
+</div>
+<output id="toast" hidden></output>
+</main></div>
+<!--CODE-->
+</body></html>
