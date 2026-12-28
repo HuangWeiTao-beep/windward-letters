@@ -6,6 +6,9 @@ on:
       - 'src/**'
       - 'assets/**'
       - 'android/**'
+      - 'checks/android.mjs'
+      - 'docs/android.png'
+      - 'README.md'
       - 'package*.json'
       - 'build.mjs'
       - '.github/workflows/android.yml'
@@ -31,6 +34,7 @@ jobs:
           npm ci --no-fund --no-audit
           npm test
           npm run build
+          node checks/android.mjs
       - name: Package offline game using Android SDK
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"

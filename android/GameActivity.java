@@ -147,7 +147,7 @@ public final class GameActivity extends Activity {
     }
     private void back() {
         game.evaluateJavascript("document.getElementById('title')?.hidden", active -> {
-            if ("true".equals(active)) {
+            if ("false".equals(active)) {
                 game.evaluateJavascript("for(const t of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(t,{key:'Escape',code:'Escape'}))", null);
             } else moveTaskToBack(true);
         });
