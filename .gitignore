@@ -11,6 +11,12 @@ checks/*.json
 *.key
 *.pfx
 *.jks
+*.pk8
+*.keystore
+*.dpapi
+*.apk
+*.idsig
+android/out/
 .DS_Store
 Thumbs.db
 .vscode/

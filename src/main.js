@@ -44,7 +44,7 @@ function titleScreen(){
    show('title')
    const block=$('.logo')
    block.classList.remove('is-shown');void block.offsetHeight;block.classList.add('is-shown')
-   show('titleFull',!!document.fullscreenEnabled)
+   show('titleFull',!window.WindwardApp&&!!document.fullscreenEnabled)
    show('lastTrip',!!lastSave)
    if(lastSave){
       $('#start b').textContent='继续航行'
@@ -480,13 +480,21 @@ function helpPanel(){
  fill('body','<div class="stack">'+P('五座灯塔，五阵风。点亮它们，乘风去给天上的鲸送信。你也可以随时出海钓鱼、参加逐风赛。')+'<div>'+guide.map(([k,v])=>'<div class="helpItem"><span><kbd>'+k+'</kbd></span><div>'+v+'</div></div>').join('')+'</div>'+P('航程自动保存在当前浏览器。换浏览器或移动文件前，可以在暂停菜单导出存档。无痕窗口关闭后可能丢失进度。')+B('gotIt','知道了','primary','check')+'</div>')
  click('gotIt',closePanel)
 }
+function exportAndroid(blob,kind){
+ const file=new FileReader()
+ file.onload=()=>window.WindwardApp.save(kind,file.result.split(',')[1])
+ file.onerror=()=>toast('无法导出，请重试。')
+ file.readAsDataURL(blob)
+}
 function pausePanel(){
  const toggle=(k,label)=>'<div class="switch"><span>'+label+'</span><button id="set'+k+'" aria-pressed="'+!!settings[k]+'">'+(settings[k]?'已开':'已关')+'</button></div>'
  const choice=(k,label)=>'<button id="res'+k+'" aria-pressed="'+(settings.quality===k)+'">'+label+'</button>'
  fill('body','<div class="stack compact">'+B('resume','继续航行','primary','boat')+'<div class="rule"></div>'+pair(B('guide','航行指南','secondary','compass'),B('album','拍照','secondary','camera'))+pair(B('logs','手记','secondary','book'),B('worldMap','海图','secondary','map'))+'<div class="rule"></div>'+toggle('sound','音乐与音效')+toggle('cycle','昼夜交替')+'<div class="switch"><span>切换时刻</span><span class="choices">'+B('day','白天','')+B('dusk','黄昏','')+B('night','夜晚','')+'</span></div><div class="switch"><span>画质</span><span class="choices">'+choice('low','流畅')+choice('auto','均衡')+choice('high','高清')+'</span></div>'+toggle('touch','触屏控制')+toggle('tips','键盘提示')+'<div class="rule"></div>'+pair(B('exportSave','导出存档','flat'),B('chooseSave','载入存档','flat'))+'<input type="file" id="fileSave" accept=".json,application/json" hidden>'+pair(B('home','返回晴帆港','flat','back'),B('fullscreen',document.fullscreenElement?'退出全屏':'全屏','flat','full'))+pair(B('menu','返回标题','flat'),B('newGame','重新起航','flat warning'))+'<p class="hint">'+(g.canSave?'进度已保存在本机浏览器。':'当前浏览器未允许保存。')+'　航行 '+Math.floor(g.s.play/60)+' 分钟</p></div>')
  click('exportSave',()=>{
    g.save()
-   const url=URL.createObjectURL(new Blob([JSON.stringify(g.s)],{type:'application/json'})),link=document.createElement('a')
+   const blob=new Blob([JSON.stringify(g.s)],{type:'application/json'})
+   if(window.WindwardApp)return exportAndroid(blob,'json')
+   const url=URL.createObjectURL(blob),link=document.createElement('a')
    link.href=url;link.download='风屿来信-存档-'+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),15000)
  })
  click('chooseSave',()=>el('fileSave').click())
@@ -509,7 +517,8 @@ function pausePanel(){
  })
  for(let k of ['high','auto','low'])click('res'+k,()=>{settings.quality=k;option();view.resize(k,1);refresh('res'+k)})
  for(let [v,n] of [['day',10.3],['dusk',17.98],['night',22.4]])click(v,()=>leavePanel(()=>{g.s.hour=n;g.save()}))
- click('fullscreen',toggleFull)
+ if(window.WindwardApp)show('fullscreen',false)
+ else click('fullscreen',toggleFull)
  click('home',()=>leavePanel(()=>{g.goHarbor();show('fishing',false)}))
  click('newGame',()=>openPanel('reset'))
  click('menu',()=>{
@@ -546,6 +555,7 @@ click('snap',()=>{
  view.draw(g,time,0,false,photo)
  canvas.toBlob(blob=>{
    if(!blob){toast('照片保存失败，请重试。');return}
+   if(window.WindwardApp)return exportAndroid(blob,'png')
    let url=URL.createObjectURL(blob),a=document.createElement('a')
    a.href=url;a.download='风屿来信-'+nearIsland(g.p).name+'-'+Date.now()+'.png';a.click()
    setTimeout(()=>URL.revokeObjectURL(url),25000)

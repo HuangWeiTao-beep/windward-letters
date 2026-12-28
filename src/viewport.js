@@ -24,7 +24,7 @@ export function localPoint(e,node){
   return {x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height}
 }
 export async function immerse(){
-  if(!viewport.phone||!viewport.landscape)return
+  if(window.WindwardApp||!viewport.phone||!viewport.landscape)return
   try{
     if(document.fullscreenEnabled&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})
     await screen.orientation?.lock?.('landscape')

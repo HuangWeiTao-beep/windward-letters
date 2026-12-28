@@ -1,0 +1,100 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'package*.json'
+      - 'build.mjs'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'HuangWeiTao-beep/windward-letters'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rebuild and test the game
+        run: |
+          npm ci --no-fund --no-audit
+          npm test
+          npm run build
+      - name: Package offline game using Android SDK
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash android/build.sh "$GITHUB_RUN_NUMBER" "1.0.$((GITHUB_RUN_NUMBER - 1))"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: android/out/game.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      # Never check out or execute project code on the signing runner.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+      - name: Sign, verify the certificate and check alignment
+        env:
+          SIGNING_BUNDLE: ${{ secrets.ANDROID_SIGNING_BUNDLE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          test -n "$SIGNING_BUNDLE"
+          printf '%s' "$SIGNING_BUNDLE" | base64 -d | jq -er .key | base64 -d > "$keys/key.pk8"
+          printf '%s' "$SIGNING_BUNDLE" | base64 -d | jq -er .cert | base64 -d > "$keys/cert.der"
+          unset SIGNING_BUNDLE
+          apk=Windward-Letters.apk
+          "$tools/apksigner" sign --key "$keys/key.pk8" --cert "$keys/cert.der" --out "$apk" game.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee verification.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 49073db598707f235c5008376ff7e4f5b8b4c72a46e75e1be4cddea15ea0d2b5' verification.txt
+          "$tools/zipalign" -c 4 "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+      - name: Publish the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="v1.0.$((GITHUB_RUN_NUMBER - 1))"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Already published $tag"
+            exit 0
+          fi
+          latest=$(gh api "repos/$GH_REPO/releases" --jq '.[].tag_name' | sed -n 's/^v1\.0\.\([0-9]*\)$/\1/p' | sort -nr | head -1)
+          if [[ -n "$latest" && "$latest" -ge $((GITHUB_RUN_NUMBER - 1)) ]]; then
+            echo "Skipping outdated run"
+            exit 0
+          fi
+          cat > notes.md <<'EOF'
+          下载 **Windward-Letters.apk** 到安卓手机，点开安装。要求 Android 8.0 及以上，系统 WebView 支持 WebGL 2。支持横屏、离线游玩和本机存档。
+
+          更新时直接覆盖安装即可。网页版进度可以先在暂停菜单导出，再在安卓版中选择「载入存档」。
+
+          [在线游玩](https://windward-letters.ond6468.chatgpt.site/) · [下载最新版 APK](https://github.com/HuangWeiTao-beep/windward-letters/releases/latest/download/Windward-Letters.apk)
+          EOF
+          gh release create "$tag" Windward-Letters.apk Windward-Letters.apk.sha256 \
+            --target "$GITHUB_SHA" --title "风屿来信 · Android $tag" --notes-file notes.md --latest
