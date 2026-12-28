@@ -42,6 +42,7 @@ function panelVisible(on){
 }
 function titleScreen(){
    show('title')
+   show('gameIntro',!!window.WindwardApp)
    const block=$('.logo')
    block.classList.remove('is-shown');void block.offsetHeight;block.classList.add('is-shown')
    show('titleFull',!window.WindwardApp&&!!document.fullscreenEnabled)
@@ -527,6 +528,16 @@ function pausePanel(){
  })
 }
 click('titleFull',toggleFull)
+const intro=el('introPanel')
+function closeIntro(){
+ intro.hidden=true
+ el('gameIntro').focus({preventScroll:true})
+}
+click('gameIntro',()=>{intro.hidden=false;el('introClose').focus({preventScroll:true})})
+click('introClose',closeIntro)
+click('introStart',()=>{intro.hidden=true;start()})
+intro.addEventListener('click',e=>{if(e.target===intro)closeIntro()})
+window.addEventListener('keydown',e=>{if(!intro.hidden&&e.code==='Escape'){e.preventDefault();closeIntro()}})
 async function toggleFull(){
    try{
      if(document.fullscreenElement)await document.exitFullscreen()

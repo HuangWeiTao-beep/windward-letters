@@ -43,11 +43,26 @@
     <button id="startYard" aria-label="去小院"></button>
   </div>
   <div class="titleTools">
+    <button class="round" id="gameIntro" title="1.0.1 更新说明" aria-label="1.0.1 更新说明" hidden><span data-i="book"></span></button>
     <button class="round" id="rotatePhone" hidden>竖屏</button>
     <button class="round" id="instructions" title="航行指南" aria-label="航行指南"><span data-i="compass"></span></button>
     <button class="round" id="titleAudio" title="开关声音" aria-label="开关声音"><span data-i="sound"></span></button>
     <button class="round" id="titleFull" title="切换全屏" aria-label="切换全屏" hidden><span data-i="full"></span></button>
   </div>
+</section>
+<section id="introPanel" hidden aria-labelledby="introHeading" aria-modal="true" role="dialog">
+  <article class="introCard">
+    <button class="round introClose" id="introClose" aria-label="关闭更新说明">×</button>
+    <span class="introEyebrow">风屿来信 · 安卓版</span>
+    <h2 id="introHeading">1.0.1 更新说明</h2>
+    <div class="introUpdate">
+      <span class="introBadge">相比 1.0.0</span>
+      <h3>按返回键，回到游戏里</h3>
+      <p>在航行或小院中按手机系统的返回键，现在会打开游戏暂停菜单。你可以继续游玩、查看指南，或管理存档。</p>
+    </div>
+    <p class="introControls">直接覆盖安装 1.0.0 即可升级，原有本地进度会保留。</p>
+    <button class="primary introStart" id="introStart">知道了，开始航行</button>
+  </article>
 </section>
 <section id="opening" aria-label="序章 · 寄往天上的信" hidden>
   <button id="skipStory" class="glass">跳过</button>
