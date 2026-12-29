@@ -43,7 +43,7 @@
     <button id="startYard" aria-label="去小院"></button>
   </div>
   <div class="titleTools">
-    <button class="round" id="gameIntro" title="1.0.1 更新说明" aria-label="1.0.1 更新说明" hidden><span data-i="book"></span></button>
+    <button class="round" id="gameIntro" title="1.1.0 更新说明" aria-label="1.1.0 更新说明" hidden><span data-i="book"></span></button>
     <button class="round" id="rotatePhone" hidden>竖屏</button>
     <button class="round" id="instructions" title="航行指南" aria-label="航行指南"><span data-i="compass"></span></button>
     <button class="round" id="titleAudio" title="开关声音" aria-label="开关声音"><span data-i="sound"></span></button>
@@ -54,14 +54,14 @@
   <article class="introCard">
     <button class="round introClose" id="introClose" aria-label="关闭更新说明">×</button>
     <span class="introEyebrow">风屿来信 · 安卓版</span>
-    <h2 id="introHeading">1.0.1 更新说明</h2>
+    <h2 id="introHeading">1.1.0 更新说明</h2>
     <div class="introUpdate">
-      <span class="introBadge">相比 1.0.0</span>
-      <h3>按返回键，回到游戏里</h3>
-      <p>在航行或小院中按手机系统的返回键，现在会打开游戏暂停菜单。你可以继续游玩、查看指南，或管理存档。</p>
+      <span class="introBadge">横屏体验升级</span>
+      <h3>一键靠岸，单手换种</h3>
+      <p>靠岸时点金色按钮下船，走进菜园，按钮就能翻土、播种和浇水。点右上角的「•••」可切换视角、拍照或调整按键。</p>
     </div>
-    <p class="introControls">直接覆盖安装 1.0.0 即可升级，原有本地进度会保留。</p>
-    <button class="primary introStart" id="introStart">知道了，开始航行</button>
+    <p class="introControls">停下 5 秒，界面会淡出。轻触唤回，按返回键可暂停游戏。</p>
+    <button class="primary introStart" id="introStart">进入游戏</button>
   </article>
 </section>
 <section id="opening" aria-label="序章 · 寄往天上的信" hidden>
@@ -93,10 +93,13 @@
   </div>
 </section>
 <div id="hud" hidden>
+  <div id="corner"><button id="more" aria-label="更多操作" aria-expanded="false" aria-controls="quick">•••</button></div>
+  <div id="quick" hidden><button id="customize"><span data-i="compass"></span>按键设置</button></div>
+  <div id="hands"><button id="seedToggle" aria-expanded="false" aria-controls="seedBar"></button></div>
   <div id="voyage" class="glass">
   <div id="quest">
     <button id="questOpen" title="查看航海手记 (J)" aria-label="查看航海手记">
-      <span class="medal" data-i="lighthouse"></span>
+      <span id="localInfo"></span><span class="medal" data-i="lighthouse"></span>
       <span class="questText"><strong id="objective">点亮五座灯塔</strong><small id="questNext">晴帆港</small></span>
       <span id="progress">0 / 5</span>
     </button>
@@ -114,7 +117,7 @@
       <button class="round photo" id="photo" title="拍照 (P)" aria-label="拍照"><span data-i="camera"></span></button>
     </div>
     <button id="mini" class="glass" title="打开海图 (M)" aria-label="打开海图">
-      <canvas id="radar" width="340" height="340"></canvas><b>N</b><span><kbd>M</kbd> 海图</span>
+      <span id="mapGlyph" data-i="map"></span><canvas id="radar" width="340" height="340"></canvas><b>N</b><span><kbd>M</kbd> 海图</span>
     </button>
   </div>
   <i id="sight" aria-hidden="true" hidden></i>
@@ -169,7 +172,7 @@
 <div id="overlay" class="t-modal" hidden>
   <section role="dialog" id="panel" aria-modal="true" aria-labelledby="panelTitle">
     <header>
-      <span id="panelIcon" aria-hidden="true"></span><h2 id="panelTitle"></h2><output id="lifeReply" hidden></output>
+      <span id="panelIcon" aria-hidden="true"></span><h2 id="panelTitle"></h2><span id="folioMeta"></span><output id="lifeReply" hidden></output>
       <svg class="coast" preserveAspectRatio="xMidYMax meet" viewBox="0 0 210 64" fill="none" aria-hidden="true">
         <circle cx="133" cy="40" r="25" fill="#ffda84" opacity=".76"/>
         <path d="M0 56Q33 47 67 53T121 47Q144 37 166 43T210 46V64H0Z" fill="#80c8ba" opacity=".55"/>
@@ -182,6 +185,7 @@
         <path d="M10 59h31m6 1h22m10-1h25m21-3h19m32 5h26" stroke="#fff1cc" opacity=".65"/>
       </svg>
       <button id="close" class="ico" aria-label="关闭"><span data-i="close"></span></button></header>
+    <nav id="lifeTabs" aria-label="海岛生活"></nav>
     <div id="body"></div>
   </section>
 </div>

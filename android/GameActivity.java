@@ -75,6 +75,12 @@ public final class GameActivity extends Activity {
 
     // Only the bundled page runs here. Android chooses the destination, never JavaScript.
     public final class Exporter {
+        @JavascriptInterface public void pulse(String action) {
+            int type = "beacon".equals(action) ? android.view.HapticFeedbackConstants.LONG_PRESS
+                : "harvest".equals(action) ? android.view.HapticFeedbackConstants.VIRTUAL_KEY
+                : android.view.HapticFeedbackConstants.KEYBOARD_TAP;
+            runOnUiThread(() -> game.performHapticFeedback(type));
+        }
         @JavascriptInterface public void save(String type, String data) {
             if (data == null || data.length() > 24 * 1024 * 1024) {
                 notice("文件过大，请降低画质后重试");
@@ -146,8 +152,8 @@ public final class GameActivity extends Activity {
         if (focus) immersive();
     }
     private void back() {
-        game.evaluateJavascript("document.getElementById('title')?.hidden", active -> {
-            if ("false".equals(active)) {
+        game.evaluateJavascript("document.getElementById('title')?.hidden || !document.getElementById('introPanel')?.hidden || !document.getElementById('overlay')?.hidden", active -> {
+            if ("true".equals(active)) {
                 game.evaluateJavascript("for(const t of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(t,{key:'Escape',code:'Escape'}))", null);
             } else moveTaskToBack(true);
         });

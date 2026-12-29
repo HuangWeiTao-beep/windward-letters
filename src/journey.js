@@ -306,7 +306,7 @@ export class Journey{
    const p=this.p,s=this.s
    if(this.fishing||s.mode==='ride'||s.mode==='boat')return
    if(s.mode==='foot'||this.coyote>0){
-     s.mode='air';this.vy=8.9;this.airTime=0;this.coyote=0;this.emit('sound','hop')
+     s.mode='air';this.vy=8.9;this.airTime=0;this.coyote=0;this.emit('sound','hop');this.emit('haptic','jump')
    }else if(s.mode==='air'&&!this.launch&&this.cooldown<=0){
      s.mode='glide';this.canopy=0;this.speed=max(10,this.speed);this.vy=min(this.vy,2)
      p.yaw=this.cam;this.emit('sound','sail')

@@ -47,7 +47,7 @@ try{
     assert(await p.evaluate(()=>world.clientWidth>world.clientHeight))
     assert.equal(await p.locator('.turned').count(),w===390?1:0)
   }
-  await tap('lifeGo');await wait(200);await tap('toHouse');await wait(350)
+  await tap('more');await tap('lifeGo');await wait(200);await tap('seedToggle');await tap('toHouse');await wait(350)
   const turned=await p.locator('.turned').count()
   await p.touchscreen.tap(turned?174:548,turned?548:216)
   await p.waitForSelector('#homeField');await tap('homeField')

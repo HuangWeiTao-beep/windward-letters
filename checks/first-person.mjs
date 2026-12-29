@@ -11,7 +11,11 @@ for(const [width,height] of [[1200,720],[390,844],[844,390]]){
  const p=await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile,offline:!live})
  p.setDefaultTimeout(7800)
  p.on('pageerror',e=>{console.log(e.message.slice(0,150));errors.push(e.message)})
- const click=id=>p.locator('#'+id)[mobile?'tap':'click'](),key=k=>p.keyboard.press(k),wait=n=>p.waitForTimeout(n)
+ const click=async id=>{
+   if(mobile&&['pov','lifeGo'].includes(id))await p.tap('#more')
+   if(mobile&&id==='toHouse')await p.tap('#seedToggle')
+   await p.locator('#'+id)[mobile?'tap':'click']()
+ },key=k=>p.keyboard.press(k),wait=n=>p.waitForTimeout(n)
  const enabled=()=>p.locator('#pov').getAttribute('aria-pressed')
  const shot=async n=>{await wait(280);await p.screenshot({path:'checks/eye'+width+'-'+n+'.jpg',quality:91})}
  try{
@@ -52,7 +56,7 @@ for(const [width,height] of [[1200,720],[390,844],[844,390]]){
   await key('v');assert.equal(await enabled(),'false')
   await shot('from-third')
   await p.reload();await click('start');await p.waitForSelector('#homeLamp')
-  await key('v');await click('homeLeave');await p.waitForSelector('#pov')
+  await key('v');await click('homeLeave');if(mobile)await p.tap('#more');await p.waitForSelector('#pov')
   assert.equal(await enabled(),'false')
   assert.equal(await p.locator('#sight').isVisible(),false)
   if(mode)assert(await p.evaluate(()=>!window.test))

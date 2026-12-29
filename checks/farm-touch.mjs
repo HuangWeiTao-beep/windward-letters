@@ -31,7 +31,7 @@ try{
      await shot('00');assert.deepEqual(await layout(),{clipped:[],overlaps:[]});await tap('startYard')
      await p.waitForTimeout(550);await shot('01')
      assert.deepEqual(await layout(),{clipped:[],overlaps:[]})
-     await tap('seed-1');await act();await act();await act()
+     await tap('seedToggle');await tap('seed-1');await act();await act();await act()
      let log=await clock()
      assert.equal(log.plots[0].seed,1);assert(log.plots[0].wet)
      await tap('lifeOpen');await shot('02')

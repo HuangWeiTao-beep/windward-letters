@@ -47,9 +47,10 @@ function mailbox(l,selected){
 }
 function farm(l){
  let n=stampCount(l)
- return '<section class="farmBanner">'+art(rainy(l)?'rain':'yard')+'<div><strong>第 '+l.day+' 天 · '+weather(l.day)+'</strong><p>'+guide(l)+'</p></div>'+cash(l.coins)+'</section>'+
+ const compact=document.body.classList.contains('wideTouch')
+ return (compact?'':'<section class="farmBanner">'+art(rainy(l)?'rain':'yard')+'<div><strong>第 '+l.day+' 天 · '+weather(l.day)+'</strong><p>'+guide(l)+'</p></div>'+cash(l.coins)+'</section>')+
  '<div class="destGrid">'+places.map(k=>button('go-'+k,token(k)+small(stations[k].name,k==='bell'&&l.visit===-1?'邀请朋友喝茶':when(l,k))+(k==='field'?'<span class="goTag">前往</span>':icon('next')),k==='field'?'fieldDest':'')).join('')+'</div>'+
- row('post','小院信箱',unread(l)?unread(l)+' 封新信等着你':l.post.some(o=>o.day>l.day)?'有信在路上，明早送到':'一、三、五颗心时会收到朋友的来信',button('go-post','去收信',unread(l)?'gold':''))+
+ (compact?note(guide(l)):'')+row('post','小院信箱',unread(l)?unread(l)+' 封新信等着你':l.post.some(o=>o.day>l.day)?'有信在路上，明早送到':'一、三、五颗心时会收到朋友的来信',button('go-post','去收信',unread(l)?'gold':''))+
  agenda(l)+head('晴帆港的风灯夜',n+' / 9 枚友谊邮戳')+
  '<div class="seals">'+l.friends.map((f,i)=>'<i class="'+(f.seal?'won':'')+'">'+(f.seal?sealNames[i]:icon('star'))+'</i>').join('')+'</div>'+
  (n>=3?button('party',l.festival?'再放一次风灯':'点亮小院 · 一起放风灯','gold full'):note('和一位岛民达到两颗心，听完心事就能得到邮戳。集齐三枚，点亮一院风灯。'))
@@ -181,7 +182,14 @@ export function makeUi(get,leave,open,toast){
     el('panel').className='lifePanel'+(page==='talk'||page==='hammock'||page==='hen'||page==='post'||page==='party'?' personal':'')
     el('panelIcon').innerHTML=icon(({shop:'store',stove:'pot',post:'mail',talk:'chat',bell:'chat',party:'star',seeds:'sprout'})[page]||'house')
     el('panelTitle').textContent=nameOf[page]||'海岛生活'
-    let s=Object.hasOwn(tabNames,page)?opts(tabNames,page):''
+    const section=Object.hasOwn(tabNames,page)
+    const tabs=el('lifeTabs')
+    const symbols={farm:'house',bag:'bag',friends:'chat',book:'mail'}
+    el('panel').classList.toggle('folio',section)
+    el('folioMeta').innerHTML=section?'<b>晴帆港</b><small>第 '+l.day+' 天 · '+weather(l.day)+'</small>'+cash(l.coins):''
+    tabs.innerHTML=section?Object.entries(tabNames).map(([key,title])=>button('tab-'+key,icon(symbols[key])+title,'',false,key===page)).join(''):''
+    for(const btn of tabs.querySelectorAll('button'))btn.onclick=()=>route(btn.dataset.life)
+    let s=''
     if(page==='farm')s+=farm(l)
     if(page==='post')s+=mailbox(l,person)
     if(page==='friends'||page==='bell')s+=(page==='bell'&&l.visit>=0?button('sendHome','送'+residents[l.visit].name+'回家','full'):'')+friends(g)

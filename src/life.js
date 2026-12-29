@@ -217,6 +217,7 @@ export class IslandLife{
    if(dist(g.p,pos)>.21)g.p.yaw=bearing(g.p,pos)
    this.busy=.34
    g.emit('farmFx',{...pos,kind})
+   if(kind==='harvest')g.emit('haptic','harvest')
    g.emit('sound',kind==='water'?'splash':kind==='harvest'||kind==='pick'?'find':kind==='sow'?'ui':'hop')
  }
  select(i){

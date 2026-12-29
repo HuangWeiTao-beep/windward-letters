@@ -25,7 +25,18 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.repository == 'HuangWeiTao-beep/windward-letters'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
+      - name: Choose the next 1.1 release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name')
+          patch=$(printf '%s\n' "$tags" | awk -F. '/^v1[.]1[.][0-9]+$/ && $3 >= n {n=$3+1} END {print n+0}')
+          echo "version=1.1.$patch" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -39,7 +50,7 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
-          bash android/build.sh "$GITHUB_RUN_NUMBER" "1.0.$((GITHUB_RUN_NUMBER - 1))"
+          bash android/build.sh "$GITHUB_RUN_NUMBER" "${{ steps.version.outputs.version }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned
@@ -83,17 +94,23 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag="v1.0.$((GITHUB_RUN_NUMBER - 1))"
+          tag="v${{ needs.build.outputs.version }}"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Already published $tag"
             exit 0
           fi
-          latest=$(gh api "repos/$GH_REPO/releases" --jq '.[].tag_name' | sed -n 's/^v1\.0\.\([0-9]*\)$/\1/p' | sort -nr | head -1)
-          if [[ -n "$latest" && "$latest" -ge $((GITHUB_RUN_NUMBER - 1)) ]]; then
+          if [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
             echo "Skipping outdated run"
             exit 0
           fi
           cat > notes.md <<'EOF'
+          ### 1.1 系列 · 手机横屏
+
+          - 靠岸时点金色按钮下船。走到菜地旁，点种子图案换种，主按钮会按顺序切换为翻土、播种、浇水和采收。
+          - 点背包就能看到六个常用地点。拍照、视角、回船和按键设置在右上角「•••」里。
+          - 停下 5 秒后界面淡出，轻触唤回。可调整按键大小、位置和透明度，按需关闭动态镜头和触觉反馈。
+          - 修正安卓返回键。先收起浮层，在游戏中按返回键可暂停。
+
           下载 **Windward-Letters.apk** 到安卓手机，点开安装。要求 Android 8.0 及以上，系统 WebView 支持 WebGL 2。支持横屏、离线游玩和本机存档。
 
           更新时直接覆盖安装即可。网页版进度可以先在暂停菜单导出，再在安卓版中选择「载入存档」。

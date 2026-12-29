@@ -13,7 +13,7 @@ import {yard} from './homestead.js'
 import {makeNeighbors} from './companions.js'
 const {sin,cos,PI,abs,max,min}=Math
 const look=V(),eye=V(),tmp=V()
-export function setupView(canvas,quality) {
+export function setupView(canvas,quality,settings={}) {
    const scene=new T.Scene()
    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
    const camera=new T.PerspectiveCamera(56,viewport.width/viewport.height,.085,1150)
@@ -30,7 +30,7 @@ export function setupView(canvas,quality) {
    scene.add(hand)
    const garden=makeGarden(scene,sites.obs.forage)
    const neighbors=makeNeighbors(scene,boat.root,kid.root,whale.root)
-   let cut=true,help=1,speed=0,detail=1,current=1,liftAngle=0,showKid=true
+   let framing=1,cut=true,help=1,speed=0,detail=1,current=1,liftAngle=0,showKid=true
    function resize(q=quality,d=detail){
       quality=q;detail=d
       const w=viewport.width,h=viewport.height
@@ -116,7 +116,10 @@ export function setupView(canvas,quality) {
       const zoom=photo?photo.zoom:g.zoom
       const aim=drive?2.85:ride?4.16:glide?1.18:mode==='swim'?.65:1.44
       const patio=!photo&&(mode==='foot'||mode==='air'&&!g.launch)?smooth(13.5,8.2,dist(yard,p))*smooth(6,2.4,abs(p.y-yard.y)):0
-      const radius=(drive?13.55:ride?47.5:glide?10.56:6.32+4.18*patio)*(1+narrow*.39)*zoom
+      const adaptive=settings.touch&&settings.handset?.dynamic&&!photo&&!reduced.matches
+      const desired=!adaptive?1:drive?1.05+.095*speed:ride||glide?1:1.06+.09*patio+.045*sat(abs(g.speed)/10)
+      framing=cut||!adaptive?desired:mix(framing,desired,ease(3.8,dt))
+      const radius=framing*(drive?13.55:ride?47.5:glide?10.56:6.32+4.18*patio)*(1+narrow*.39)*zoom
       const yaw=photo?photo.yaw:g.cam,pitch=photo?photo.pitch:g.pitch+(ride?.092:glide?.047:patio*.177)
       let d=radius*cos(pitch),dy=radius*sin(pitch)
       look.set(p.x,p.y+aim,p.z)

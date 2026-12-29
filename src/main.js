@@ -1,3 +1,4 @@
+import {handset} from './handset.js'
 import {viewport,orient,immerse,point,localPoint} from './viewport.js'
 import * as T from 'three'
 import {opening,landfalls,logbook,reply} from './story.js'
@@ -22,6 +23,7 @@ const show=(id,ok=true)=>{el(id).hidden=!ok}
 const set=(id,v)=>{let e=el(id);if(e.textContent!==v)e.textContent=v}
 const fill=(id,v)=>{let e=el(id);if(e.innerHTML!==v)e.innerHTML=v}
 const click=(id,fn)=>el(id).addEventListener('click',fn)
+const phone=handset(settings,option,()=>openGame('controls'))
 const story=opening()
 const overlay=el('overlay')
 const closeMs=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--modal-close-dur'))||150
@@ -72,6 +74,7 @@ function option(){
   try{localStorage.setItem(optsKey,JSON.stringify(settings))}catch{}
   document.body.classList.toggle('touch',settings.touch)
   show('touchPad',settings.touch)
+  phone.resize()
   fill('titleAudio',icon(settings.sound?'sound':'mute'))
   el('titleAudio').ariaLabel=settings.sound?'关闭声音':'打开声音'
 }
@@ -109,7 +112,7 @@ const lifeUI=makeUi(()=>g,leavePanel,v=>openGame('life'),toast)
 lifeUI.bind()
 click('startYard',()=>{immerse();start(true,true);g.living.to()})
 function resizeGame(){
-   orient();clearInput();bedTap=null;view?.resize();view?.cut()
+   orient();phone.resize();clearInput();bedTap=null;view?.resize();view?.cut()
 }
 click('rotatePhone',()=>{
    viewport.landscape=!viewport.landscape
@@ -129,18 +132,19 @@ function event(kind,v){
      case 'message':{
        let s=v.text
        if(settings.touch){
-          s=s.replace('空格跳跃，腾空后再按一次展开滑翔翼。','点上箭头跳跃，再点一次展开滑翔翼。').replace('按 Q','点鱼形按钮').replace('按 R','点回转箭头').replace('按 F','点云鲸按钮').replace('按 J','打开手记').replace('再按 E','再点互动按钮').replace('按 E','点互动按钮').replace('按 M','打开海图').replace('A / D 转向，空格收翼。','摇杆转向，上箭头收翼。').replace('空格升高，Shift 降低，E 跳下。','上箭头升高，双箭头降低。')
+          s=s.replace('空格跳跃，腾空后再按一次展开滑翔翼。','点上箭头跳跃，再点一次展开滑翔翼。').replace('按 Q','点鱼形按钮').replace('按 R',phone.active?'在更多里回船':'点回转箭头').replace('按 F',phone.active?'在更多里召鲸':'点云鲸按钮').replace('按 J','打开手记').replace('再按 E','再点互动按钮').replace('按 E','点互动按钮').replace('按 M','打开海图').replace('A / D 转向，空格收翼。','摇杆转向，上箭头收翼。').replace('空格升高，Shift 降低，E 跳下。','上箭头升高，双箭头降低。')
        }
        noteTo=time+v.seconds;set('note',s);show('note');break
      }
      case 'clearCard':noteTo=cardTo=0;show('arrival',false);show('note',false);break
      case 'discovery':if(cardTo<=time)card('初次抵达',v.name,landfalls[v.id]);break
      case 'card':card(v.tag,v.title,v.body);break
-     case 'sound':snd.play(v);break
+     case 'sound':if(v==='beacon')phone.pulse(v);snd.play(v);break
      case 'fishStart':show('fishing');clearInput();break
      case 'fishStop':show('fishing',false);break
      case 'burst':view.fx.burst(v);break
      case 'spark':view.fx.burst(v,9);break
+     case 'haptic':phone.pulse(v);break
      case 'farmFx':view.vfx.trigger({...v,type:'garden',from:g.p});break
      case 'festival':g.message('风灯夜 · 朋友们都来了。',2.55);break
      case 'fx':view.vfx.trigger(v);break
@@ -169,7 +173,7 @@ function start(useSaved=true,goYard=false){
   }
 }
 function clearInput(){
-  keys.clear();touchBoost=touchJump=false;touchOrigin=null;touchX=touchZ=0;drag=null
+  phone.close();keys.clear();touchBoost=touchJump=false;touchOrigin=null;touchX=touchZ=0;drag=null
   $('#stick span').style.transform=''
   if(g?.fishing)g.fishing.held=false
 }
@@ -177,7 +181,7 @@ function input(){
   const down=(...a)=>a.some(k=>keys.has(k))?1:0
   return {x:clamp(down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+touchX,-1,1),
   z:clamp(down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+touchZ,-1,1),
-  jump:!!down('Space')||touchJump,shift:!!down('ShiftLeft','ShiftRight')||touchBoost,
+  jump:!!down('Space')||touchJump,shift:!!down('ShiftLeft','ShiftRight')||touchBoost||(phone.active&&g.living.local()&&Math.hypot(touchX,touchZ)>.96),
   turn:down('KeyX')-down('KeyZ')}
 }
 function marker(target){
@@ -203,12 +207,17 @@ function marker(target){
 }
 const modes={boat:['航行','boat'],foot:['步行','walk'],air:['腾空','wings'],glide:['滑翔','wings'],swim:['游泳','swim'],ride:['乘鲸','whale']}
 let oldMode='',oldSun='',prevTips=''
+function setActionLabel(label){
+ const text=$('#interact strong')
+ if(text.textContent!==label)text.textContent=label
+}
 function tips(){
  const s=g.s,act=g.action,water=s.mode==='boat'
  const important=act&&!['swim','board','drop'].includes(act.key)&&!g.fishing
  show('interact',!!act&&!g.fishing&&(important||settings.touch||act.key==='board'))
- if(act)$('#interact strong').textContent=act.label
+ if(act)setActionLabel(act.label)
  if(settings.touch){
+   phone.update(g,touchOrigin||drag||touchBoost||touchJump||keys.size)
    if(act){
       const type=({swim:'swim',land:'walk',board:'boat',rescue:'boat',talk:'chat',mail:'mail',light:'lighthouse',lift:'wings',deliver:'mail',drop:'wings',plot:'sprout',pick:'bag',station:'house'})[act.key]||'star'
       if(el('actionIcon').dataset.type!==type){
@@ -297,7 +306,7 @@ function tick(ms){
 click('start',()=>{immerse();start()})
 function boot(){
   try{
-    option();view=setupView(canvas,settings.quality)
+    option();view=setupView(canvas,settings.quality,settings)
     g=new Journey(view.sites.obs,fresh(),event)
     view.draw(g,0,0,true,null);show('boot',false);titleScreen()
     if(__DEBUG__)window.test={get g(){return g},view,get state(){return {phase,modal,frame,time,photo}},start,settings,snd,get game(){return game()}}
@@ -327,21 +336,23 @@ function openPanel(which,n){
   if(photo)return
   const old=modal
   if(which==='letter')letterFrom=old
-  if((which==='help'||which==='reset')&&old==='pause')backPanel='pause'
+  if((which==='help'||which==='reset'||which==='controls')&&old==='pause')backPanel='pause'
   const s=g.s
   modal=which;clearInput();hideToast();g.living.path=null;g.living.follow=0
   panelVisible(true);let size=which==='map'?'wide':which==='journal'?'journal':''
-  el('panel').className=size
-  fill('panelIcon',icon(({help:'compass',map:'map',journal:'book',pause:'pause',reset:'back',restore:'book',cat:'fish',ending:'whale'})[which]||'mail'))
-  set('panelTitle',({help:'航行指南',map:'风屿海图',journal:'航海手记',pause:'暂停航行',reset:'重新起航',restore:'载入存档',letter:letters[n]?.[0],talk:residents[n]?.name,cat:'一只叫「船长」的猫',ending:'天空的回信'})[which])
+  el('panel').className=which==='controls'?'controls':size
+  el('lifeTabs').replaceChildren();el('folioMeta').replaceChildren()
+  fill('panelIcon',icon(({controls:'compass',help:'compass',map:'map',journal:'book',pause:'pause',reset:'back',restore:'book',cat:'fish',ending:'whale'})[which]||'mail'))
+  set('panelTitle',({controls:'触屏设置',help:'航行指南',map:'风屿海图',journal:'航海手记',pause:'暂停航行',reset:'重新起航',restore:'载入存档',letter:letters[n]?.[0],talk:residents[n]?.name,cat:'一只叫「船长」的猫',ending:'天空的回信'})[which])
   el('body').replaceChildren()
   if(which==='map')mapPanel()
   if(which==='journal')journalPanel()
   if(which==='help')helpPanel()
   if(which==='pause')pausePanel()
+  if(which==='controls')phone.customize()
   if(which==='letter'||which==='ending'){
     let end=which==='ending',msg=end?['来自天空',reply,'云鲸']:letters[n]
-    let note=end?'回晴帆港，把回信交给阿梨。可以在手记的「旧信」里找到她。'+(settings.touch?'点云鲸图标可以再次召唤它。':'按 F 可再次召唤云鲸。'):s.mail.length===9?'九封瓶中信，全部收到。':'已收进航海手记，随时可以重读。'
+    let note=end?'回晴帆港，把回信交给阿梨。可以在手记的「旧信」里找到她。'+(settings.touch?'可以再次召唤云鲸。':'按 F 可再次召唤云鲸。'):s.mail.length===9?'九封瓶中信，全部收到。':'已收进航海手记，随时可以重读。'
     fill('body','<div class="stack"><article class="letter"><span class="post">'+icon(end?'whale':'mail')+(end?'已送达 · 风屿邮局':islands[n].name+'  ·  第 '+(n+1)+' 封')+'</span>'+P(msg[1])+'<span class="sig">—— '+msg[2]+'</span><hr></article>'+P(note)+B('ok',end?'骑鲸去看海':'收好这封信','primary',end?'whale':'check')+'</div>')
     click('ok',closePanel)
   }
@@ -478,6 +489,14 @@ function helpPanel(){
    ['朋友','点背包查看岛民心愿。和朋友聊天、送礼，有时第二天会收到回信。'],
    ['视角','点眼睛切换视角。小屋里固定为第一人称，出门后自动恢复。'],
    ['乘鲸','交信后点云鲸图标召唤它。上箭头升高，双箭头降低。'])
+ if(phone.active)guide.splice(1,guide.length-1,
+   ['上岸','靠近沙滩，金色按钮会变成「下船」。'],
+   ['探索','点跳跃键，再点一次展开滑翔翼。点左上角海图看位置，点地名打开手记。'],
+   ['更多','点右上角「•••」切换视角、回船、拍照或调整按键。室内固定为第一人称。'],
+   ['小院','在「•••」里去小院。点种子图案换种，点金色按钮翻土、播种、浇水。摇杆推到底可以跑。'],
+   ['回家','点右上角背包，选海风小屋，点「进屋」后可以上床睡觉。'],
+   ['钓鱼','点鱼形按钮，按住收线、松开回落，让鱼留在金色区域。'],
+   ['乘鲸','送信后打开「•••」召唤云鲸。上箭头升高，双箭头下降。'])
  fill('body','<div class="stack">'+P('五座灯塔，五阵风。点亮它们，乘风去给天上的鲸送信。你也可以随时出海钓鱼、参加逐风赛。')+'<div>'+guide.map(([k,v])=>'<div class="helpItem"><span><kbd>'+k+'</kbd></span><div>'+v+'</div></div>').join('')+'</div>'+P('航程自动保存在当前浏览器。换浏览器或移动文件前，可以在暂停菜单导出存档。无痕窗口关闭后可能丢失进度。')+B('gotIt','知道了','primary','check')+'</div>')
  click('gotIt',closePanel)
 }
@@ -491,6 +510,10 @@ function pausePanel(){
  const toggle=(k,label)=>'<div class="switch"><span>'+label+'</span><button id="set'+k+'" aria-pressed="'+!!settings[k]+'">'+(settings[k]?'已开':'已关')+'</button></div>'
  const choice=(k,label)=>'<button id="res'+k+'" aria-pressed="'+(settings.quality===k)+'">'+label+'</button>'
  fill('body','<div class="stack compact">'+B('resume','继续航行','primary','boat')+'<div class="rule"></div>'+pair(B('guide','航行指南','secondary','compass'),B('album','拍照','secondary','camera'))+pair(B('logs','手记','secondary','book'),B('worldMap','海图','secondary','map'))+'<div class="rule"></div>'+toggle('sound','音乐与音效')+toggle('cycle','昼夜交替')+'<div class="switch"><span>切换时刻</span><span class="choices">'+B('day','白天','')+B('dusk','黄昏','')+B('night','夜晚','')+'</span></div><div class="switch"><span>画质</span><span class="choices">'+choice('low','流畅')+choice('auto','均衡')+choice('high','高清')+'</span></div>'+toggle('touch','触屏控制')+toggle('tips','键盘提示')+'<div class="rule"></div>'+pair(B('exportSave','导出存档','flat'),B('chooseSave','载入存档','flat'))+'<input type="file" id="fileSave" accept=".json,application/json" hidden>'+pair(B('home','返回晴帆港','flat','back'),B('fullscreen',document.fullscreenElement?'退出全屏':'全屏','flat','full'))+pair(B('menu','返回标题','flat'),B('newGame','重新起航','flat warning'))+'<p class="hint">'+(g.canSave?'进度已保存在本机浏览器。':'当前浏览器未允许保存。')+'　航行 '+Math.floor(g.s.play/60)+' 分钟</p></div>')
+ if(phone.active){
+    el('resume').insertAdjacentHTML('afterend',B('tunePad','触屏设置','secondary','compass'))
+    click('tunePad',()=>openPanel('controls'))
+ }
  click('exportSave',()=>{
    g.save()
    const blob=new Blob([JSON.stringify(g.s)],{type:'application/json'})
@@ -537,7 +560,7 @@ click('gameIntro',()=>{intro.hidden=false;el('introClose').focus({preventScroll:
 click('introClose',closeIntro)
 click('introStart',()=>{intro.hidden=true;start()})
 intro.addEventListener('click',e=>{if(e.target===intro)closeIntro()})
-window.addEventListener('keydown',e=>{if(!intro.hidden&&e.code==='Escape'){e.preventDefault();closeIntro()}})
+
 async function toggleFull(){
    try{
      if(document.fullscreenElement)await document.exitFullscreen()
@@ -667,6 +690,8 @@ const recognised=new Set('Digit1 Digit2 Digit3 Digit4 Digit5 KeyV KeyG KeyB KeyW
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return
  const k=e.code
+ if(!intro.hidden){if(k==='Escape'){e.preventDefault();closeIntro()}return}
+ if(k==='Escape'&&phone.close()){e.preventDefault();return}
  if(modal==='opening'&&story.key(e))return
  if(k==='KeyV'&&free()){e.preventDefault();if(!e.repeat)switchView();return}
  if(modal==='bedroom'){
