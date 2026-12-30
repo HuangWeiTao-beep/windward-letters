@@ -43,7 +43,7 @@
     <button id="startYard" aria-label="去小院"></button>
   </div>
   <div class="titleTools">
-    <button class="round" id="gameIntro" title="1.1.0 更新说明" aria-label="1.1.0 更新说明" hidden><span data-i="book"></span></button>
+    <button class="round" id="gameIntro" title="1.1.1 更新说明" aria-label="1.1.1 更新说明" hidden><span data-i="book"></span></button>
     <button class="round" id="rotatePhone" hidden>竖屏</button>
     <button class="round" id="instructions" title="航行指南" aria-label="航行指南"><span data-i="compass"></span></button>
     <button class="round" id="titleAudio" title="开关声音" aria-label="开关声音"><span data-i="sound"></span></button>
@@ -54,13 +54,13 @@
   <article class="introCard">
     <button class="round introClose" id="introClose" aria-label="关闭更新说明">×</button>
     <span class="introEyebrow">风屿来信 · 安卓版</span>
-    <h2 id="introHeading">1.1.0 更新说明</h2>
+    <h2 id="introHeading">1.1.1 更新说明</h2>
     <div class="introUpdate">
-      <span class="introBadge">横屏体验升级</span>
-      <h3>一键靠岸，单手换种</h3>
-      <p>靠岸时点金色按钮下船，走进菜园，按钮就能翻土、播种和浇水。点右上角的「•••」可切换视角、拍照或调整按键。</p>
+      <span class="introBadge">横屏显示修复</span>
+      <h3>右上角的三个点对齐了</h3>
+      <p>修复了 1.1.0 中「更多」按钮的圆点偏移、变形或显示不全的问题。横屏时如果菜单放不下，可以上下滑动查看全部选项。</p>
     </div>
-    <p class="introControls">停下 5 秒，界面会淡出。轻触唤回，按返回键可暂停游戏。</p>
+    <p class="introControls">点「更多」可以切换视角、拍照或调整按键。按返回键即可收起菜单。</p>
     <button class="primary introStart" id="introStart">进入游戏</button>
   </article>
 </section>
@@ -93,7 +93,13 @@
   </div>
 </section>
 <div id="hud" hidden>
-  <div id="corner"><button id="more" aria-label="更多操作" aria-expanded="false" aria-controls="quick">•••</button></div>
+  <div id="corner">
+    <button id="more" aria-label="更多操作" aria-expanded="false" aria-controls="quick">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
+      </svg>
+    </button>
+  </div>
   <div id="quick" hidden><button id="customize"><span data-i="compass"></span>按键设置</button></div>
   <div id="hands"><button id="seedToggle" aria-expanded="false" aria-controls="seedBar"></button></div>
   <div id="voyage" class="glass">

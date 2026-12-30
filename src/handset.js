@@ -74,6 +74,7 @@ export function handset(settings,persist,openLayout){
   more.onclick=()=>{
     const isClosed=quick.hidden
     close();quick.hidden=!isClosed;more.setAttribute('aria-expanded',String(isClosed))
+    if(isClosed)quick.scrollTop=0
   }
   quick.addEventListener('click',e=>{if(e.target.closest('button'))close()})
   by('customize').onclick=openLayout

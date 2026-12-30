@@ -36,7 +36,7 @@ export async function immerse(){
 orient()
 
 // A rotated overflow area still scrolls in the device's axes on some browsers.
-for(const page of document.querySelectorAll('#body,.introCard'))bindSwipe(page)
+for(const page of document.querySelectorAll('#body,.introCard,#quick'))bindSwipe(page)
 function bindSwipe(page){
 let swipe=null
 page.addEventListener('pointerdown',e=>{

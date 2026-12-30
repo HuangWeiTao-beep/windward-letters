@@ -2,7 +2,9 @@
 #corner,#quick,#hands,#hud #mapGlyph,#localInfo,#lifeTabs,#folioMeta{display:none}
 .wideTouch #hud{
  --edgeL:calc(18px + var(--safe-left));--edgeR:calc(17px + var(--safe-right));
- --top:max(14px,var(--safe-top));--base:calc(min(var(--pad-rise),14cqh) + var(--safe-bottom));
+ --top:max(14px,var(--safe-top));--menu-top:calc(var(--top) + 52px);
+ /* Leave room for the corner buttons above the 135px action stack. */
+ --base:clamp(var(--safe-bottom),calc(var(--pad-rise) + var(--safe-bottom)),min(14cqh + var(--safe-bottom),100cqh - var(--menu-top) - 135px * var(--scale)));
  --scale:min(var(--pad-size),1.2);--right:calc(min(var(--pad-right),10cqw) + var(--safe-right));
  --left:min(var(--pad-left),10cqw);
 }
@@ -39,15 +41,17 @@
 }
 .wideTouch #corner #lifeOpen{order:-1;overflow:visible;container-type:normal}
 .wideTouch #corner #lifeOpen :is(.money,.dayLabel,.bagLabel,kbd){display:none}
-.wideTouch #corner #more{font-size:16px;font-weight:800;letter-spacing:3px;padding-left:3px}
+.wideTouch #corner #more svg{display:block;flex:none;pointer-events:none}
 .wideTouch #corner #more[aria-expanded=true]{background:var(--cream);color:var(--deep)}
 .wideTouch #quick{
- position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:4px;top:calc(var(--top) + 52px);right:var(--edgeR);z-index:5;
+ position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:4px;top:var(--menu-top);right:var(--edgeR);z-index:5;
+ max-height:calc(100% - var(--menu-top) - var(--safe-bottom) - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
  padding:7px;background:#0a3948f5;border:1px solid #f5e8be7a;box-shadow:var(--shadow);border-radius:18px;pointer-events:auto
 }
 .wideTouch #quick button{display:flex;width:auto;height:auto;min-width:106px;min-height:45px;border:none;box-shadow:none;border-radius:11px;background:#ffffff0d;color:var(--cream);font-size:14px;justify-content:flex-start;gap:7px;padding-inline:10px}
 .wideTouch #quick kbd{display:none}
-.wideTouch #hud:has(#quick:not([hidden])) #hands,.wideTouch #hud.choosing #hands [data-slot=high]{visibility:hidden}
+#screen.turned #quick{touch-action:none}
+.wideTouch #quick:not([hidden]) ~ #hands,.wideTouch #hud.choosing #hands [data-slot=high]{visibility:hidden}
 .wideTouch #quick button:active{background:#ffffff32}
 .wideTouch #quick button svg{color:#ffe097}
 .wideTouch #quick [data-label]:after{content:attr(data-label)}
@@ -176,6 +180,8 @@
 @container play (max-height:310px){
  .wideTouch #panel.folio #lifeTabs{gap:1px;padding-block:1px}
  .wideTouch #lifeTabs button{min-height:34px}
- .wideTouch #quick{top:54px}
  .wideTouch #quick button{min-height:37px}
+}
+@container play (max-height:265px){
+ .wideTouch #hud{--scale:min(var(--pad-size),1)}
 }
