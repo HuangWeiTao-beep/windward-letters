@@ -28,15 +28,15 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Choose the next 1.1 release
+      - name: Choose the next 1.2 release
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name')
-          patch=$(printf '%s\n' "$tags" | awk -F. '/^v1[.]1[.][0-9]+$/ && $3 >= n {n=$3+1} END {print n+0}')
-          echo "version=1.1.$patch" >> "$GITHUB_OUTPUT"
+          patch=$(printf '%s\n' "$tags" | awk -F. '/^v1[.]2[.][0-9]+$/ && $3 >= n {n=$3+1} END {print n+0}')
+          echo "version=1.2.$patch" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -104,6 +104,13 @@ jobs:
             exit 0
           fi
           cat > notes.md <<'EOF'
+          ### 1.2.0 · 潮汐与远方
+
+          - 从标题页或「更多」进入深海探索，在金扇珊瑚湾、长眠号船坞和沉钟村拼藏宝图、解开铜锁。
+          - 声呐可以对准图页，绿色十字补氧。用贝币升级氧气瓶和脚蹼，集齐三个宝箱换上星海帆。
+          - 海图支持缩放和拖动。航海手记增加潜水记录，行囊可以按分类查看，暂停页可调音量。
+          - 沿用 1.1 版存档。中途退出潜水会回到船上，已拾取的图页和奖励会保留。
+
           ### 1.1.1 · 修复「更多」按钮
 
           - 修复 1.1.0 中右上角的三个点随系统字体偏移、变形或显示不全的问题。

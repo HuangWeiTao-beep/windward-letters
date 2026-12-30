@@ -1,4 +1,5 @@
 import {traces} from './story.js'
+import {readDive} from './diving.js'
 import {ground,landAt,nearIsland,spawn,race,islands,letters,shells,bottles,dist,bearing,TAU,rad,clamp,mix,wrap,turn,ease,LIMIT,sat,catHome,residents} from './world.js'
 import {floorAt,Solids,boatClear,freeSea,BODY,HEAD} from './solids.js'
 import {whaleAt} from './whale.js'
@@ -34,11 +35,12 @@ export function parseLog(json){
     }
     clean.returned=clean.sent&&s.returned===true
     clean.life=readLife(s.life,clean)
+    clean.dive=readDive(s.dive)
     return clean
  }catch{return null}
 }
 export function fresh(){
- return {v:1,mode:'boat',p:{...spawn},boat:{...spawn},lit:[],seen:[],mail:[],shells:[],fish:[],fished:0,best:0,cat:false,sent:false,returned:false,hour:10.3,play:0,arrive:null,life:newLife()}
+ return {v:1,mode:'boat',p:{...spawn},boat:{...spawn},lit:[],seen:[],mail:[],shells:[],fish:[],fished:0,best:0,cat:false,sent:false,returned:false,hour:10.3,play:0,arrive:null,life:newLife(),dive:readDive()}
 }
 export function formatTime(t){const v=Math.round(t*10);return String(floor(v/600)).padStart(2,'0')+':'+((v%600)/10).toFixed(1).padStart(4,'0')}
 const wingSamples=[[-3.48,.82,2.48],[3.48,.82,2.48],[-2.24,.36,2.58],[2.24,.36,2.58],[-1.08,.11,2.8],[1.08,.11,2.8],[0,-.94,2.88]]

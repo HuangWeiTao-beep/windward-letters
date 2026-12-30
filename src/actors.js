@@ -75,13 +75,20 @@ export function createBoat(scene) {
  }
  const pts=[[-1.95,2.84],[-1.46,2.86],[-1.24,3.47],[-1.11,2.98],[-.59,3.2],[-1.03,2.67],[-1.26,2.25],[-1.38,2.59]]
  for(let j=0;j<8;j++)sail.tri(convert(...pts[j]),convert(...pts[(j+1)%8]),convert(-1.28,2.83),ivory)
- sail.finish(rig)
+ const cloth=sail.finish(rig)
+ const original=cloth.geometry.getAttribute('color'),blue=original.clone()
+ for(let n=0;n<blue.count;n++)if(blue.getY(n)<.18)blue.setXYZ(n,.012,.39,.56)
+ const stars=new Batch()
+ for(const [x,y,r] of [[-.61,3.9,.1],[-1.86,2.2,.127],[-.44,2.01,.075]]){
+   const p=convert(x,y);star(stars,p[0],p[1],p[2]+.02,r,cream)
+ }
+ const constellation=stars.finish(rig,plainMat,false)
  let flag=group(root,0,6.32,-.66)
  trim.face([0,.16,0],[.79,.17,.08],[.75,-.21,.1],[0,-.2,0],coral)
  trim.tri([.75,.17,.08],[.76,-.21,.1],[1.69,.06,.39],coral)
  trim.finish(flag)
  const shadow=ellipseShadow(scene,5.5,10,.89)
- return {root,rig,update(p,t,speed,steer=0){
+ return {root,rig,award(on){constellation.visible=on;const a=on?blue:original;if(cloth.geometry.attributes.color!==a)cloth.geometry.setAttribute("color",a)},update(p,t,speed,steer=0){
     root.position.set(p.x,.055+.08*sin(t*1.83+p.x*.7)+.04*cos(t*3+p.z*.61),p.z)
     root.rotation.set(.029*sin(t*1.8+p.x*.7)+speed*.0022,-p.yaw,.048*cos(t*1.57)-steer*sat(abs(speed)/8)*.124,'YXZ')
     rig.rotation.y=-.55-.74*sat(abs(speed)/11)-.054*sin(t*2.8)

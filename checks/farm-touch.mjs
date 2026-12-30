@@ -47,7 +47,7 @@ try{
      await tap('lf-cook-bun');await shot('04c')
      assert.equal((await clock()).bag.bun,1)
      await tap('lf-tab-bag');await shot('05')
-     await tap('lf-eat-bun');await tap('lf-tab-friends');await tap('lf-call-0')
+     await tap('lf-group-food');await tap('lf-item-bun');await tap('lf-eat-bun');await tap('lf-tab-friends');await tap('lf-call-0')
      await p.waitForTimeout(380);await act();await shot('06');await tap('lf-chat-0-0')
      await tap('close');await go('shop');await act();await shot('07')
      await tap('lf-tab-sell');await tap('lf-sell-crop1-1');await tap('close')

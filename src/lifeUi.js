@@ -1,4 +1,5 @@
 import {islands,residents,bottles,dist,clamp} from './world.js'
+import {reefs} from './diving.js'
 import {art,portrait} from './lifeArt.js'
 import {neighbors} from './neighbors.js'
 import {stationAction,plotLabel,taskKey,growTime,storyIndex,sealNames,usable,friendship} from './life.js'
@@ -67,16 +68,45 @@ function harvestMap(a){
     return row(k,nice(k)+' · 还有 '+spots.length+' 处',nearest?islands[nearest.isle].name+' · '+Math.round(dist(a.g.p,nearest))+' 米':'今天已全部采完',nearest?button('find-'+nearest.id,'标记最近'):'')
  }).join('')
 }
-function bag(l,a){
- const owned=Object.keys(goods).filter(k=>l.bag[k])
+function bag(l,a,filter,chosen,log){
+ const categories={all:'全部',seed:'种子',catch:'渔获',food:'料理',goods:'物产',sea:'深海'}
+ const stuff=crops.filter(c=>l.seeds[c.i]).map(c=>({id:'seed'+c.i,name:c.name+'种子',key:c.key,n:l.seeds[c.i],type:'seed',text:c.detail,action:button('seed-'+c.i,l.pick===c.i?'已装备':'选用种子','gold')}))
+ for(const k of Object.keys(goods)){
+   if(!l.bag[k])continue
+   const cooked=recipes.find(r=>r.key===k)
+   stuff.push({id:k,name:nice(k),key:k,n:l.bag[k],type:cooked?'food':k.startsWith('fish')?'catch':'goods',
+    text:(cooked?cooked.desc:sourceOf(k))+' 售价 '+sellPrice(l,k)+' 贝币。',action:cooked?button('eat-'+k,'吃掉','gold'):''})
+ }
+ for(const [j,r] of reefs.entries())if(j<log.cleared){
+   stuff.push({id:'sea'+j,name:r.prize,symbol:['sun','fin','boat'][j],n:1,type:'sea',text:r.name+' · '+['下潜时可以开灯。','游速额外提升 1 米每秒。','船帆染成星海蓝。'][j]})
+ }
+ const items=stuff.filter(v=>filter==='all'||v.type===filter)
+ const item=items.find(v=>v.id===chosen)||items[0]
+ const image=v=>v.symbol?icon(v.symbol):art(v.key)
+ const grade=v=>v.type==='sea'?'珍藏':v.key==='gem'||v.key==='fish7'||v.key==='crop4'||v.type==='food'?'稀有':'日常'
  const buff=recipes.find(r=>r.effect===l.buff.effect&&l.buff.left>0)
- return '<div class="wallet">'+art('bag')+'<b>随身行囊</b>'+cash(l.coins)+'</div>'+seeds(l)+
- (buff?note(nice(buff.key)+'还剩 '+Math.ceil(l.buff.left)+' 秒。'+buff.desc+' 吃下其他料理会替换加成。'):'')+
- head('物品',owned.length+' 种')+(owned.length?'<div class="inventory">'+owned.map(k=>{
-    const cooked=recipes.find(r=>r.key===k)
-    return '<div class="stock">'+art(k)+small(nice(k)+' × '+l.bag[k],cooked?cooked.desc:'卖价 '+sellPrice(l,k)+' 贝币')+(cooked?button('eat-'+k,'吃掉','gold'):'')+'</div>'
- }).join('')+'</div>':note('行囊里还空着。收获、采集、海钓和鸡舍捡蛋都能攒下食材。'))+
+ return '<div class="tabs bagTabs">'+Object.entries(categories).map(([k,v])=>button('group-'+k,v,'',false,k===filter)).join('')+'</div>'+
+ (item?'<div class="satchel"><div class="slots">'+items.map(v=>button('item-'+v.id,image(v)+'<small>×'+v.n+'</small><span>'+v.name.replace('种子','')+'</span>','slot '+(grade(v)==='日常'?'':'rare'),false,item===v)).join('')+
+ '</div><aside>'+image(item)+'<small>'+categories[item.type]+' · '+grade(item)+'</small><b>'+item.name+'</b><p>'+item.text+'</p>'+(item.action||'')+'</aside></div>':
+ note(filter==='sea'?'打开深海宝箱后，领航灯、脚蹼和船帆会收藏在这里。':'还没有这类物品。'))+
+ (buff?note(nice(buff.key)+'还剩 '+Math.ceil(l.buff.left)+' 秒。'+buff.desc):'')+
  pair(button('go-shop','去小摊卖货'),button('go-stove','去灶台做饭','gold'))+harvestMap(a)
+}
+
+function speak(line){
+ if(!line||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const words=line.textContent
+ line.setAttribute('aria-label',words)
+ line.dataset.full=words
+ const voice=document.createElement('span')
+ voice.setAttribute('aria-hidden','true')
+ line.replaceChildren(voice)
+ let end=0
+ const timer=setInterval(()=>{
+   if(!line.isConnected||end>=words.length){clearInterval(timer);return}
+   voice.textContent=words.slice(0,++end)
+ },32)
+ line.onclick=()=>{clearInterval(timer);voice.textContent=words}
 }
 function board(l){
  return head('今天的心愿','次日更新')+note('一次记下一件心愿。面对面交付，赚贝币、种子和情谊。')+
@@ -125,7 +155,7 @@ function conversation(g,i,view){
  const q=n[1+storyIndex(l,i)],replied=f.talk===today,likesToday=f.gift===today
  const has=quantity(l,a.key)
  const name=v.name
- let intro='<div class="speaker">'+portrait(i)+'<div><small>'+(l.party.includes(i)?'风灯夜':l.visit===i?'风铃茶桌':islands[i].name)+' · 第 '+l.day+' 天</small><strong>'+name+'</strong>'+hearts(f)+'</div></div>'
+ let intro='<div class="speaker">'+portrait(i,['given','thanks','returned','complete'].includes(view)||replied)+'<div><small>'+(l.party.includes(i)?'风灯夜':l.visit===i?'风铃茶桌':islands[i].name)+' · 第 '+l.day+' 天</small><strong>'+name+'</strong>'+hearts(f)+'</div></div>'
  const say=t=>'<div class="speech">'+t+'</div>'
  const back=()=>button('reply-'+i,'再聊点别的','full')
    if(i===0&&view==='returned')return intro+say('伞尖上那点光，你看见了吗？原来星星也会生锈，得拿袖口蹭一蹭。')+note('阿梨把小红伞撑在了小院的信箱上。下回再下雨，信就不会湿了。')+back()
@@ -167,7 +197,7 @@ function sourceOf(k){
 
 const nameOf={farm:'海岛生活',bag:'海岛生活',friends:'海岛生活',book:'海岛生活',shop:'海风小摊',stove:'户外灶台',bell:'风铃茶桌',hen:'栗子的鸡舍',hammock:'帆布吊床',seeds:'选择种子',talk:'见面聊聊',party:'风灯夜',post:'小院信箱'}
 export function makeUi(get,leave,open,toast){
- let page='farm',person=-1,view='',lastKey=''
+ let filter='all',chosen='',page='farm',person=-1,view='',lastKey=''
  function go(k){
     const g=get()
     leave(()=>g.living.to(k))
@@ -194,7 +224,7 @@ export function makeUi(get,leave,open,toast){
     if(page==='post')s+=mailbox(l,person)
     if(page==='friends'||page==='bell')s+=(page==='bell'&&l.visit>=0?button('sendHome','送'+residents[l.visit].name+'回家','full'):'')+friends(g)
     if(page==='book')s+=board(l)
-    if(page==='bag')s+=bag(l,a)
+    if(page==='bag')s+=bag(l,a,filter,chosen,g.s.dive)
     if(page==='seeds')s+=seeds(l,true)
     if(page==='talk')s+=conversation(g,person,view)
     if(page==='shop')s+=exchange(l,view)
@@ -211,6 +241,13 @@ export function makeUi(get,leave,open,toast){
     }
     if(page==='party')s+=row('bell','点亮小院的风灯',l.festival?'再看一次风灯升起来。':'三位朋友帮你把灯都扎好了。还有 150 贝币和 5 袋星铃瓜种子等着你。')+note('送过邮戳的朋友会来小院聚会，直到明早。之后每晚港口都会亮起风灯。')+pair(button('bye','等等再去'),button('celebrate','一起放风灯','gold'))
     root.innerHTML='<div class="lifePage">'+s+'</div>'
+    if(page==='talk'){
+       const portrait=root.querySelector('.speaker'),lines=document.createElement('div')
+       lines.className='lines'
+       while(portrait.nextSibling)lines.append(portrait.nextSibling)
+       portrait.after(lines)
+       speak(lines.querySelector('.speech'))
+    }
     root.scrollTop=scroll
     for(const btn of root.querySelectorAll('[data-life]'))btn.onclick=()=>route(btn.dataset.life)
  }
@@ -227,6 +264,8 @@ export function makeUi(get,leave,open,toast){
        g.s.returned=true;g.save();g.emit('sound','beacon')
        display('talk',0,'returned');return
     }
+    if(op==='group'){filter=value;chosen='';redraw();return}
+    if(op==='item'){chosen=value;redraw(true);return}
     if(op==='bye'){leave();return}
     if(op==='tab'){
        if(['buy','sell','work'].includes(value))display('shop',-1,value)

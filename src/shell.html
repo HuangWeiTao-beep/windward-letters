@@ -18,6 +18,7 @@
 <section id="title" hidden>
   <div id="wash"></div>
   <div class="logo t-stagger">
+    <div class="edition"><span></span>群 岛 航 行 记<span></span></div>
     <div class="t-stagger-line">
       <h1 aria-label="风屿来信">
         <svg viewBox="0 0 488 153" fill="currentColor" aria-hidden="true">
@@ -40,10 +41,11 @@
   <div class="startArea">
     <div id="lastTrip" hidden><span data-i="pin"></span><span></span></div>
     <button id="start" class="primary"><span data-i="boat"></span><b>开始航行</b><span data-i="next"></span></button>
+    <button id="titleDive"><span data-i="dive"></span>深海探索</button>
     <button id="startYard" aria-label="去小院"></button>
   </div>
-  <div class="titleTools">
-    <button class="round" id="gameIntro" title="1.1.1 更新说明" aria-label="1.1.1 更新说明" hidden><span data-i="book"></span></button>
+  <small id="releaseLabel">潮汐与远方　 /　V 1.2.0</small><div class="titleTools">
+    <button class="round" id="gameIntro" title="1.2.0 更新说明" aria-label="1.2.0 更新说明" hidden><span data-i="book"></span></button>
     <button class="round" id="rotatePhone" hidden>竖屏</button>
     <button class="round" id="instructions" title="航行指南" aria-label="航行指南"><span data-i="compass"></span></button>
     <button class="round" id="titleAudio" title="开关声音" aria-label="开关声音"><span data-i="sound"></span></button>
@@ -54,14 +56,14 @@
   <article class="introCard">
     <button class="round introClose" id="introClose" aria-label="关闭更新说明">×</button>
     <span class="introEyebrow">风屿来信 · 安卓版</span>
-    <h2 id="introHeading">1.1.1 更新说明</h2>
+    <h2 id="introHeading">1.2.0 潮汐与远方</h2>
     <div class="introUpdate">
-      <span class="introBadge">横屏显示修复</span>
-      <h3>右上角的三个点对齐了</h3>
-      <p>修复了 1.1.0 中「更多」按钮的圆点偏移、变形或显示不全的问题。横屏时如果菜单放不下，可以上下滑动查看全部选项。</p>
+      <span class="introBadge">全新航程 · 深海探索</span>
+      <h3>海底也有一封信</h3>
+      <p>潜进珊瑚湾，追寻长眠号的航迹，找到沉钟村最后一封信。每处潜点藏着三张图页，拼齐就能打开宝箱。</p>
     </div>
-    <p class="introControls">点「更多」可以切换视角、拍照或调整按键。按返回键即可收起菜单。</p>
-    <button class="primary introStart" id="introStart">进入游戏</button>
+    <p class="introControls">在「更多」里选深海探索。声呐能对准图页，绿色十字能补氧。先前的存档可以接着玩。</p>
+    <button class="primary introStart" id="introStart">查看藏宝图</button>
   </article>
 </section>
 <section id="opening" aria-label="序章 · 寄往天上的信" hidden>
@@ -92,7 +94,10 @@
     <button id="nextBeat"><b></b><span></span></button>
   </div>
 </section>
+<section id="deep" hidden aria-label="深海探索"></section>
 <div id="hud" hidden>
+  <button class="glass" id="diveHere" hidden><span data-i="dive"></span>潜点已到 · 下潜</button>
+  <button class="glass" id="diveOpen"><span data-i="dive"></span>深海探索<kbd>T</kbd></button>
   <div id="corner">
     <button id="more" aria-label="更多操作" aria-expanded="false" aria-controls="quick">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -100,7 +105,7 @@
       </svg>
     </button>
   </div>
-  <div id="quick" hidden><button id="customize"><span data-i="compass"></span>按键设置</button></div>
+  <div id="quick" hidden><button id="quickDive"><span data-i="dive"></span>深海探索</button><button id="customize"><span data-i="compass"></span>按键设置</button></div>
   <div id="hands"><button id="seedToggle" aria-expanded="false" aria-controls="seedBar"></button></div>
   <div id="voyage" class="glass">
   <div id="quest">

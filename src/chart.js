@@ -1,4 +1,5 @@
 import {lands,islands,shells,bottles,race,profile,TAU,rng,dist,clamp,bearing,ground,LIMIT} from './world.js'
+import {reefs} from './diving.js'
 const W=1140,C=W*.5,sz=1632,k=sz/W,{sin,cos,PI}=Math
 let chart
 function circle(c,x,z,r,col,stroke,width=1) {
@@ -118,6 +119,11 @@ export function drawChart(canvas,g,chosen){
  const w=canvas.width
  c.setTransform(1,0,0,1,0,0);c.drawImage(chart,0,0,w,w)
  c.scale(w/W,w/W);c.translate(C,C);c.textAlign='center';c.lineCap='round';c.lineJoin='round'
+ for(const v of islands)if(!s.seen.includes(v.id)&&v.id!==0){
+    const r=v.r*1.7,cloud=c.createRadialGradient(v.x,v.z,0,v.x,v.z,r)
+    cloud.addColorStop(0,'#cee5deda');cloud.addColorStop(.64,'#c9e7e1b5');cloud.addColorStop(1,'#badee200')
+    circle(c,v.x,v.z,r,cloud)
+ }
  if(chosen){
    const i=islands[chosen.id],r=chosen.type==='isle'?i.r*1.28:24
    c.setLineDash([9,8]);circle(c,chosen.x,chosen.z,r,null,'#fff2a0',3.6)
@@ -135,6 +141,11 @@ export function drawChart(canvas,g,chosen){
     else if(seen)circle(c,i.x,i.z,11,'#fabf67','#fff5c1',2.8)
     label(i.name,i.x,i.z+i.r*.79+22,on?'#ffdd78':'#fffbdf',27)
  }
+ for(let j=0;j<reefs.length;j++){
+   const q=reefs[j]
+   circle(c,q.x,q.z,20,'#074052','#85ffe5',4)
+   label(j<s.dive.cleared?'✓':String(j+1),q.x,q.z+9,'#9affec',27)
+ }
  starFlag(c,race[0].x,race[0].z,29,'#ed6424')
  label('逐风赛',race[0].x-21,race[0].z+39,'#ffdf99',21)
  if(s.mode!=='boat')circle(c,s.boat.x,s.boat.z,10,'#ea6447','#fff9dd',3)
@@ -143,8 +154,49 @@ export function drawChart(canvas,g,chosen){
 }
 export function chartPoint(uv){
  let x=clamp(uv.x*W-C,-LIMIT,LIMIT),z=clamp(uv.y*W-C,-LIMIT,LIMIT)
+ const reef=reefs.findIndex(r=>dist(r,{x,z})<31)
+ if(reef>=0)return {type:'reef',id:reef,...reefs[reef]}
  const hit=islands.find(i=>dist(i,{x,z})<i.r*1.11||Math.abs(i.x-x)<66&&Math.abs(i.z+i.r*.79+15-z)<19)
  if(hit)return {type:'isle',id:hit.id,x:hit.x,z:hit.z}
  if(dist(race[0],{x,z})<34)return {type:'race',...race[0]}
  return {type:'point',x,z,y:Math.max(2,ground(x,z)+2)}
+}
+
+// Store pan in fractions of the unscaled chart so a rotated phone uses the same picking math.
+export function chartGesture(canvas,localPoint,choose){
+ const box=canvas.parentElement,touches=new Map()
+ let zoom=1,x=0,y=0,moved=false,start
+ const span=()=>{const [a,b]=touches.values();return b?Math.hypot(a.x-b.x,a.y-b.y):0}
+ function update(scale,cx=.5,cy=.5){
+    const next=clamp(scale,1,4)
+    x=clamp(cx-(cx-x)*next/zoom,1-next,0)
+    y=clamp(cy-(cy-y)*next/zoom,1-next,0)
+    zoom=next
+    canvas.style.transform='translate('+x*100+'%,'+y*100+'%) scale('+zoom+')'
+    document.getElementById('mapReset').textContent=Number(zoom.toFixed(1))+'×'
+ }
+ canvas.onpointerdown=e=>{
+    const a=localPoint(e,box)
+    canvas.setPointerCapture(e.pointerId)
+    if(!touches.size){start=a;moved=false}else moved=true
+    touches.set(e.pointerId,a)
+ }
+ canvas.onpointermove=e=>{
+    const prev=touches.get(e.pointerId)
+    if(!prev)return
+    const p=localPoint(e,box),before=span()
+    touches.set(e.pointerId,p)
+    if(!moved&&Math.hypot(start.x-p.x,start.y-p.y)<.026)return
+    moved=true
+    if(before>.01){
+      const [a,b]=touches.values()
+      update(zoom*span()/before,(a.x+b.x)/2,(a.y+b.y)/2)
+    }else{x+=p.x-prev.x;y+=p.y-prev.y;update(zoom)}
+ }
+ canvas.onpointerup=e=>{
+    if(touches.delete(e.pointerId)&&!moved)choose(chartPoint(localPoint(e,canvas)))
+ }
+ canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId)
+ canvas.onwheel=e=>{e.preventDefault();const p=localPoint(e,box);update(zoom*Math.exp(-e.deltaY*.002),p.x,p.y)}
+ for(const [id,m] of [['mapIn',1.5],['mapOut',1/1.5],['mapReset',0]])document.getElementById(id).onclick=()=>update(zoom*m)
 }

@@ -1,5 +1,9 @@
 export class Soundscape{
  constructor(on){this.on=on;this.ready=false;this.active=false;this.mix=.66}
+ volume(v){
+   this.mix=Math.max(0,Math.min(1,v))
+   if(this.ready){this.song.volume=this.mix;this.all.gain.value=this.mix*1.33}
+ }
  start(){
    this.active=true
    if(!this.on)return
@@ -7,7 +11,7 @@ export class Soundscape{
      if(!this.ready){
        const AudioWindow=window.AudioContext||window.webkitAudioContext
        const ctx=this.ctx=new AudioWindow()
-       this.all=ctx.createGain();this.all.gain.value=.88;this.all.connect(ctx.destination)
+       this.all=ctx.createGain();this.all.gain.value=this.mix*1.33;this.all.connect(ctx.destination)
        this.song=new Audio(__SONG__);this.song.loop=true;this.song.volume=this.mix
        const length=ctx.sampleRate*4
        const noise=this.noise=ctx.createBuffer(1,length,ctx.sampleRate)

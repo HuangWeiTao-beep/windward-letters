@@ -74,7 +74,7 @@ export function setupView(canvas,quality,settings={}) {
       }
       whale.update(WH,t)
       camera.updateProjectionMatrix()
-      sea.update(camera,t,beat?[8.1,17.55,9.3][beat.index]:10.45,V(0,0,24))
+      sea.update(camera,t,beat?[8.1,17.55,9.3][beat.index]:settings.titleHour??10.45,V(0,0,24))
       sites.update(t,camera,{lit:[]})
       fx.update(t,dt,g,camera.position,true)
    }
@@ -168,6 +168,7 @@ export function setupView(canvas,quality,settings={}) {
    let shadows=0
    function draw(g,t,dt,title,photo,beat){
       hand.visible=false
+      boat.award(!title&&g.s.dive?.cleared===3)
       parasol.visible=title||!g.s.sent
       if(title)titleShot(g,t,dt,beat)
       else{

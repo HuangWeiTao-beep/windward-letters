@@ -40,7 +40,7 @@ for(const page of document.querySelectorAll('#body,.introCard,#quick'))bindSwipe
 function bindSwipe(page){
 let swipe=null
 page.addEventListener('pointerdown',e=>{
-  if(viewport.turned&&!e.target.matches('input[type=range]')&&e.isPrimary&&e.pointerType==='touch'&&page.scrollHeight>page.clientHeight){
+  if(viewport.turned&&!e.target.matches('input[type=range],#chart')&&e.isPrimary&&e.pointerType==='touch'&&page.scrollHeight>page.clientHeight){
     swipe={id:e.pointerId,y:point(e).y,top:page.scrollTop}
   }
 })
